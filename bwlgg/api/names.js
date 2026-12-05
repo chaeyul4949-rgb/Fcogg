@@ -25,14 +25,14 @@ module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   if (!process.env.BS_API_KEY) return res.status(500).send(JSON.stringify({ reason: 'noKey' }));
   const started = Date.now();
-  const players = new Map(); // tag -> [tag, name, trophies, clubName]
+  const players = new Map(); // tag -> [tag, name, trophies, clubName, iconId]
   const plain = (x) => String(x || '').replace(/<\/?c[0-9a-fA-F]*>/g, '').trim(); // 게임 색상 코드(<c5>…</c>) 제거
-  const add = (tag, name, trophies, club) => {
+  const add = (tag, name, trophies, club, icon) => {
     name = plain(name); club = plain(club);
     const t = String(tag || '').replace('#', '');
     if (!t || !name) return;
     const old = players.get(t);
-    if (!old || (!old[3] && club)) players.set(t, [t, name, trophies || 0, club || (old && old[3]) || '']);
+    if (!old || (!old[3] && club)) players.set(t, [t, name, trophies || 0, club || (old && old[3]) || '', icon || (old && old[4]) || 0]);
   };
 
   try {
@@ -42,13 +42,13 @@ module.exports = async (req, res) => {
     ]));
     const clubTags = new Set();
     lists.forEach((l, i) => (l.items || []).forEach((x) => {
-      if (i % 2 === 0) add(x.tag, x.name, x.trophies, x.club && x.club.name);
+      if (i % 2 === 0) add(x.tag, x.name, x.trophies, x.club && x.club.name, x.icon && x.icon.id);
       else clubTags.add(x.tag);
     }));
     await pool([...clubTags], 16, async (tag) => {
       if (Date.now() - started > 45000) return; // 시간 제한 안에서 모을 수 있는 만큼만
       const c = await api(`/clubs/${encodeURIComponent(tag)}`);
-      (c.members || []).forEach((m) => add(m.tag, m.name, m.trophies, c.name));
+      (c.members || []).forEach((m) => add(m.tag, m.name, m.trophies, c.name, m.icon && m.icon.id));
     });
   } catch (e) {
     res.setHeader('Cache-Control', 'no-store');
