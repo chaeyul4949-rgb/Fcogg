@@ -26,7 +26,9 @@ module.exports = async (req, res) => {
   if (!process.env.BS_API_KEY) return res.status(500).send(JSON.stringify({ reason: 'noKey' }));
   const started = Date.now();
   const players = new Map(); // tag -> [tag, name, trophies, clubName]
+  const plain = (x) => String(x || '').replace(/<\/?c[0-9a-fA-F]*>/g, '').trim(); // 게임 색상 코드(<c5>…</c>) 제거
   const add = (tag, name, trophies, club) => {
+    name = plain(name); club = plain(club);
     const t = String(tag || '').replace('#', '');
     if (!t || !name) return;
     const old = players.get(t);
