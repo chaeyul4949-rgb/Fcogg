@@ -698,7 +698,7 @@ function renderPlayer() {
           <h2><span ${nameColor(p.nameColor)}>${esc(p.name)}</span><span class="lvl-badge">Lv. ${num(p.expLevel)}</span></h2>
           <div class="profile-meta">
             <span>${esc(p.tag)}</span>
-            ${p.club && p.club.tag ? `<span>· 클럽 <button class="link-btn" onclick="openClub('${esc(p.club.tag)}')">${esc(p.club.name)}</button></span>` : '<span>· 클럽 없음</span>'}
+            ${p.club && p.club.tag ? `<span>· 클럽 <button class="link-btn" onclick="openClub('${esc(p.club.tag)}')">${esc((p.club.name || '').trim() || p.club.tag)}</button></span>` : '<span>· 클럽 없음</span>'}
           </div>
           <div class="action-btns">
             <button class="action-btn" onclick="openPlayer('${esc(p.tag)}')">전적 갱신</button>
