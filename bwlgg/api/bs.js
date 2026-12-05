@@ -1,0 +1,36 @@
+// 브롤스타즈 공식 API 중계 (/api/bs?p=/players/%23TAG)
+// - API 키는 코드에 넣지 않고 Vercel 환경변수 BS_API_KEY 로만 읽는다.
+// - 공식 API 키는 고정 IP에 묶이는데 Vercel은 IP가 매번 바뀌므로,
+//   기본으로 RoyaleAPI 프록시(bsproxy.royaleapi.dev)를 거친다.
+//   키를 만들 때 허용 IP에 45.79.218.79 를 넣으면 된다.
+const BASE = (process.env.BS_API_BASE || 'https://bsproxy.royaleapi.dev/v1').replace(/\/$/, '');
+
+// 허용 경로와 캐시 시간(초)
+const ROUTES = [
+  [/^\/players\/%23[0-9A-Z]{3,15}$/, 60],
+  [/^\/players\/%23[0-9A-Z]{3,15}\/battlelog$/, 60],
+  [/^\/clubs\/%23[0-9A-Z]{3,15}$/, 120],
+  [/^\/rankings\/[a-z]{2,6}\/(players|clubs)$/, 600],
+  [/^\/rankings\/[a-z]{2,6}\/brawlers\/\d{8}$/, 600],
+  [/^\/brawlers$/, 86400],
+  [/^\/events\/rotation$/, 300],
+];
+
+module.exports = async (req, res) => {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  const p = String((req.query && req.query.p) || '');
+  const route = ROUTES.find(([re]) => re.test(p));
+  if (!route) return res.status(400).send(JSON.stringify({ reason: 'badPath' }));
+  if (!process.env.BS_API_KEY) return res.status(500).send(JSON.stringify({ reason: 'noKey' }));
+
+  const url = BASE + p + (p.startsWith('/rankings/') ? '?limit=200' : '');
+  try {
+    const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.BS_API_KEY}`, Accept: 'application/json' } });
+    const body = await r.text();
+    res.setHeader('Cache-Control', r.ok ? `public, s-maxage=${route[1]}, stale-while-revalidate=${route[1] * 5}` : 'public, s-maxage=30');
+    return res.status(r.status).send(body);
+  } catch (e) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(502).send(JSON.stringify({ reason: 'upstream' }));
+  }
+};
