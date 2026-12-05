@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
   const site = `https://${req.headers['x-forwarded-host'] || req.headers.host || 'bwlgg.xyz'}`;
   const target = tag ? `${site}/#p/${tag}` : `${site}/`;
   let title = 'BWL.GG | 브롤스타즈 전적 검색';
-  let desc = '브롤러의 모든 기록, 분석의 시작. 브롤스타즈 전적 검색 · 계정 성장도 · 랭킹 · 브롤러 도감';
+  let desc = '태그 하나로, 내 계정의 모든 것. 브롤스타즈 전적 검색 · 계정 성장도 · 랭킹 · 브롤러 도감';
 
   if (/^[0289PYLQGRJCUV]{3,14}$/.test(tag) && process.env.BS_API_KEY) {
     try {
