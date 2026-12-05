@@ -4,13 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=1100">
   <script>try{var t=localStorage.getItem('bwl_theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" href="/brand/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/brand/icon-192.png">
+  <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
   <title>BWL.GG | 브롤스타즈 전적 검색, 랭킹, 맵 로테이션</title>
   <meta name="description" content="브롤스타즈 전적 검색, 최근 경기 분석, 브롤러 기록, 한국·글로벌 랭킹, 현재 맵 로테이션을 한눈에! BWL.GG에서 플레이어 태그로 간편하게 확인하세요.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BWL.GG">
   <meta property="og:title" content="BWL.GG | 브롤스타즈 전적 검색">
   <meta property="og:description" content="브롤러의 모든 기록, 분석의 시작. 브롤스타즈 전적 검색 · 랭킹 · 맵 로테이션 · 브롤러 도감">
+  <meta property="og:image" content="/brand/icon-512.png">
   <meta name="twitter:card" content="summary">
 
   <style>
@@ -61,10 +65,9 @@
     .site-footer { position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 0 16px; border-top: 1px solid var(--border); text-align: center; font-size: 12.5px; color: var(--muted-foreground); line-height: 1.8; }
 
     .header-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 30px; margin-top: 10px; width: 100%; }
-    .logo { font-size: 32px; font-weight: 900; cursor: pointer; margin-bottom: 20px; letter-spacing: -1px; background: none; border: none; color: var(--foreground); display: flex; align-items: center; gap: 8px; }
-    .logo b { font-weight: 900; }
+    .logo { font-size: 32px; font-weight: 900; cursor: pointer; margin-bottom: 20px; letter-spacing: -1px; background: none; border: none; color: var(--foreground); display: flex; align-items: center; }
     .logo span { color: var(--muted-foreground); font-weight: 700; }
-    .logo svg { width: 38px; height: 38px; }
+    .logo-icon { width: 38px; height: 38px; margin-right: 10px; }
     .top-right-actions { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 12px; z-index: 50; }
     .icon-btn { width: 36px; height: 36px; background: var(--card); border: 1px solid var(--border); color: var(--foreground); border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; }
 
@@ -119,6 +122,7 @@
     .lvl-badge { background: var(--muted); color: var(--foreground); font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--border); }
     .trophy-badge { background: var(--background); border: 1px solid var(--border); padding: 12px 24px; border-radius: 12px; text-align: center; min-width: 170px; }
     .trophy-badge .l { font-size: 12px; font-weight: 700; color: var(--muted-foreground); }
+    .tri { vertical-align: -1px; margin-right: 3px; }
     .trophy-badge .v { font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .trophy-badge .s { font-size: 12px; font-weight: 700; color: var(--muted-foreground); }
     .action-btns { display: flex; gap: 8px; margin-top: 10px; }
@@ -160,6 +164,24 @@
     .b-card .pw.max { background: var(--accent); color: #fff; }
     .b-card .rk { position: absolute; top: 8px; right: 8px; font-size: 10.5px; font-weight: 800; color: var(--muted-foreground); }
     .b-card.click { cursor: pointer; transition: 0.2s; }
+    .owns { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 6px; }
+    .b-card .owns img.own { width: 20px; height: 20px; display: inline-block; margin: 0; }
+    .b-card .rb { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 0 0 16px 16px; }
+    .dex-tools { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .dex-search { max-width: 360px; width: 100%; height: 42px; border-radius: 99px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); padding: 0 18px; font-size: 14px; font-weight: 600; outline: none; }
+    .dex-search:focus { border-color: var(--foreground); }
+    .dex-count { font-size: 12.5px; color: var(--muted-foreground); font-weight: 600; text-align: center; margin-bottom: 10px; }
+    .bd-top { display: flex; gap: 20px; align-items: center; margin-bottom: 18px; }
+    .bd-model { width: 150px; height: 170px; object-fit: contain; flex-shrink: 0; }
+    .bd-model.icon { width: 120px; height: 120px; border-radius: 20px; }
+    .bd-name { font-size: 26px; font-weight: 900; line-height: 1.2; }
+    .bd-tags { display: flex; gap: 6px; margin: 6px 0 8px; flex-wrap: wrap; }
+    .bd-tag { font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 99px; background: var(--muted); color: var(--foreground); }
+    .bd-desc { font-size: 13.5px; color: var(--muted-foreground); line-height: 1.6; }
+    .acc-item { display: flex; gap: 12px; align-items: center; }
+    .acc-item img { width: 44px; height: 44px; flex-shrink: 0; }
+    .acc-item b { font-size: 14px; }
+    .acc-item span { display: block; font-size: 12.5px; line-height: 1.5; }
     .b-card.click:hover { border-color: var(--muted-foreground); transform: translateY(-2px); }
 
     .btn-load-more { width: 100%; height: 48px; background: transparent; border: 1px dashed var(--border); color: var(--muted-foreground); font-size: 14px; font-weight: 700; border-radius: 12px; margin-top: 14px; cursor: pointer; }
@@ -253,7 +275,8 @@
     .theme-choose { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px; }
     .theme-choose button { background: var(--background); border: 1.5px solid var(--border); border-radius: 16px; padding: 10px 8px 12px; font-size: 14px; font-weight: 800; color: var(--foreground); cursor: pointer; }
     .theme-choose button.active { border-color: var(--foreground); box-shadow: 0 0 0 2px var(--foreground) inset; }
-    .theme-choose .sw { height: 64px; border-radius: 12px; margin-bottom: 8px; border: 1px solid rgba(0,0,0,0.06); }
+    .theme-choose .sw { height: 80px; border-radius: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; }
+    .theme-choose .sw img { width: 52px; height: 52px; }
     .acc-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
     .acc-item { background: var(--background); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 13px; }
     .acc-item b { display: block; font-size: 14px; }
@@ -267,10 +290,7 @@
 <div class="container">
 
   <header class="header-container">
-    <button class="logo" onclick="goHome()" aria-label="BWL.GG 홈">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD43B"/><stop offset="1" stop-color="#FF8A00"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="11" fill="url(#lg)"/><path d="M22.5 7 11 22h7.5L16.5 33 29 17h-7.8z" fill="#1D1D1F"/></svg>
-      <b>BWL<span>.GG</span></b>
-    </button>
+    <button class="logo" onclick="goHome()" aria-label="BWL.GG 홈"><img class="logo-icon" id="logo-icon" src="/brand/logo-icon.png" alt="">BWL<span>.GG</span></button>
     <div class="top-right-actions">
       <button class="icon-btn" onclick="openModal('theme-modal')" title="테마" aria-label="테마 변경"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
     </div>
@@ -365,7 +385,12 @@
   <div id="tab-brawlers" class="tab-content">
     <div class="hero-search-section">
       <h3 class="page-title">브롤러 도감</h3>
-      <p class="page-desc">브롤러를 누르면 해당 브롤러의 랭킹 상위 플레이어를 볼 수 있어요.</p>
+      <p class="page-desc">전체 브롤러의 가젯과 스타 파워를 확인하세요. 브롤러를 누르면 상세 정보와 한국 랭킹이 나와요.</p>
+    </div>
+    <div class="dex-tools">
+      <input class="dex-search" id="dex-search" placeholder="브롤러 이름 검색" oninput="renderDex()">
+      <div class="chip-row" id="dex-rarity"></div>
+      <div class="chip-row" id="dex-class"></div>
     </div>
     <div id="brawlers-result"></div>
   </div>
@@ -383,10 +408,10 @@
     <button class="modal-close-btn" onclick="closeModal('theme-modal')">✕</button>
     <h3 style="font-size:20px; font-weight:900;">테마 선택</h3>
     <div class="theme-choose" id="theme-choose">
-      <button data-t="light"><div class="sw" style="background:linear-gradient(135deg,#F5F5F7,#FFFFFF);"></div>라이트</button>
-      <button data-t="dark"><div class="sw" style="background:linear-gradient(135deg,#000,#2C2C2E);"></div>다크</button>
-      <button data-t="neon"><div class="sw" style="background:linear-gradient(135deg,#060A17,#2F7BFF);"></div>네온</button>
-      <button data-t="pink"><div class="sw" style="background:linear-gradient(135deg,#FFF0F7,#FF2D87);"></div>핑크</button>
+      <button data-t="light"><div class="sw" style="background:linear-gradient(135deg,#F5F5F7,#FFFFFF);"><img src="/brand/logo-icon.png" alt=""></div>라이트</button>
+      <button data-t="dark"><div class="sw" style="background:linear-gradient(135deg,#000,#2C2C2E);"><img src="/brand/logo-icon-dark.png" alt=""></div>다크</button>
+      <button data-t="neon"><div class="sw" style="background:linear-gradient(135deg,#060A17,#2F7BFF);"><img src="/brand/logo-icon-neon.png" alt=""></div>네온</button>
+      <button data-t="pink"><div class="sw" style="background:linear-gradient(135deg,#FFF0F7,#FF2D87);"><img src="/brand/logo-icon-pink.png" alt=""></div>핑크</button>
     </div>
   </div>
 </div>
@@ -402,7 +427,11 @@
 // ===================== 공통 =====================
 const CDN = 'https://cdn.brawlify.com';
 const IMG = {
-  brawler: (id) => `${CDN}/brawlers/borderless/${id}.png`,
+  brawler: (id) => `/img/brawlers/${id}.webp`,
+  model: (id) => `/img/models/${id}.webp`,
+  gadget: (id) => `/img/gadgets/${id}.webp`,
+  starPower: (id) => `/img/starpowers/${id}.webp`,
+  gear: (id) => `/img/gears/${id}.webp`,
   icon: (id) => `${CDN}/profile-icons/regular/${id}.png`,
   map: (id) => `${CDN}/maps/regular/${id}.png`,
   badge: (id) => `${CDN}/club-badges/regular/${id}.png`,
@@ -423,10 +452,19 @@ const TYPES = { ranked: '트로피전', soloRanked: '랭크전', friendly: '친�
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (n) => (n == null ? '-' : Number(n).toLocaleString('ko-KR'));
 const title = (s) => String(s || '').toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase());
+const bName = (b) => { const x = b && brawlerList.find((y) => y.id === b.id); return x ? x.name : title(b && b.name); };
 const modeInfo = (m) => MODES[m] || [m ? m.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()) : '알 수 없음', '#8E8E93'];
 const modeChip = (m) => { const [n, c] = modeInfo(m); return `<span class="mode-chip" style="background:${c}">${esc(n)}</span>`; };
+const trIco = '<svg class="tri" viewBox="0 0 24 24" width="13" height="13" fill="#FFB800" aria-hidden="true"><path d="M6 3h12v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A6 6 0 0 1 7.3 12H7a4 4 0 0 1-4-4V5h3zm0 4H5v1a2 2 0 0 0 1 1.7zm12 0v2.7A2 2 0 0 0 19 8V7z"/></svg>';
 const trophy = '<svg viewBox="0 0 24 24" width="18" height="18" fill="#FFB800" aria-hidden="true"><path d="M6 3h12v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A6 6 0 0 1 7.3 12H7a4 4 0 0 1-4-4V5h3zm0 4H5v1a2 2 0 0 0 1 1.7zm12 0v2.7A2 2 0 0 0 19 8V7z"/></svg>';
 const imgFallback = "this.onerror=null;this.style.visibility='hidden'";
+// 사이트에 없는 이미지(새로 나온 브롤러 등)는 Brawlify CDN에서 받아온다
+const CDN_DIR = { brawlers: 'brawlers/borders', models: 'brawlers/borders', gadgets: 'gadgets/regular', starpowers: 'star-powers/regular', gears: 'gears/regular' };
+function imgErr(el) {
+  const m = /\/img\/(\w+)\/(\d+)\.webp/.exec(el.src);
+  if (m && !el.dataset.cdn) { el.dataset.cdn = 1; el.src = `${CDN}/${CDN_DIR[m[1]]}/${m[2]}.png`; return; }
+  el.onerror = null; el.style.visibility = 'hidden';
+}
 
 // 태그 정리: #·공백 제거, 대문자, O→0
 function cleanTag(s) { return String(s || '').toUpperCase().replace(/[#\s]/g, '').replace(/O/g, '0'); }
@@ -453,13 +491,13 @@ async function bs(path) {
 }
 function errorHtml(e, what) {
   const M = {
-    notFound: ['🔍', `${what || '플레이어'}를 찾을 수 없어요`, '태그를 다시 확인해 주세요. 숫자 0과 영어 O를 헷갈리기 쉬워요.'],
-    maintenance: ['🛠️', '브롤스타즈 점검 중이에요', '점검이 끝나면 다시 시도해 주세요.'],
-    noKey: ['🔑', 'API 키가 설정되지 않았어요', '사이트 관리자가 BS_API_KEY 환경변수를 설정해야 해요.'],
-    denied: ['🔑', 'API 키가 거부되었어요', 'API 키의 허용 IP 설정을 확인해 주세요.'],
+    notFound: ['', `${what || '플레이어'}를 찾을 수 없어요`, '태그를 다시 확인해 주세요. 숫자 0과 영어 O를 헷갈리기 쉬워요.'],
+    maintenance: ['', '브롤스타즈 점검 중이에요', '점검이 끝나면 다시 시도해 주세요.'],
+    noKey: ['', 'API 키가 설정되지 않았어요', '사이트 관리자가 BS_API_KEY 환경변수를 설정해야 해요.'],
+    denied: ['', 'API 키가 거부되었어요', 'API 키의 허용 IP 설정을 확인해 주세요.'],
   };
-  const v = M[e.message] || (e.status === 403 ? M.denied : ['⚠️', '데이터를 불러오지 못했어요', '잠시 후 다시 시도해 주세요.']);
-  return `<div class="error-state"><div class="emoji">${v[0]}</div><h3>${v[1]}</h3><p>${v[2]}</p></div>`;
+  const v = M[e.message] || (e.status === 403 ? M.denied : ['', '데이터를 불러오지 못했어요', '잠시 후 다시 시도해 주세요.']);
+  return `<div class="error-state"><h3>${v[1]}</h3><p>${v[2]}</p></div>`;
 }
 const loadingHtml = (t) => `<div class="loading"><div class="spinner"></div><div>${t || '데이터를 불러오는 중입니다...'}</div></div>`;
 
@@ -602,7 +640,7 @@ function renderPlayer() {
   document.getElementById('search-result').innerHTML = `
     <div class="shadcn-card profile-top-card">
       <div class="profile-name-area">
-        <img class="profile-icon" src="${IMG.icon(p.icon && p.icon.id)}" alt="" onerror="${imgFallback}">
+        <img class="profile-icon" src="${IMG.icon(p.icon && p.icon.id)}" alt="" onerror="imgErr(this)">
         <div>
           <h2><span ${nameColor(p.nameColor)}>${esc(p.name)}</span><span class="lvl-badge">Lv. ${num(p.expLevel)}</span></h2>
           <div class="profile-meta">
@@ -640,7 +678,7 @@ function renderPlayer() {
         <div class="card-title">많이 쓴 브롤러<small>최근 경기 기준</small></div>
         ${mostList.length ? mostList.map((m) => {
           const r = Math.round((m.w / m.n) * 100);
-          return `<div class="most-row"><img src="${IMG.brawler(m.id)}" alt="" onerror="${imgFallback}"><div class="nm">${esc(title(m.name))}<small>${m.n}경기 ${m.w}승</small></div><div class="wr ${r >= 60 ? 'w' : r < 40 ? 'l' : ''}">${r}%<small>승률</small></div></div>`;
+          return `<div class="most-row"><img src="${IMG.brawler(m.id)}" alt="" onerror="imgErr(this)"><div class="nm">${esc(bName(m))}<small>${m.n}경기 ${m.w}승</small></div><div class="wr ${r >= 60 ? 'w' : r < 40 ? 'l' : ''}">${r}%<small>승률</small></div></div>`;
         }).join('') : '<div class="match-sub" style="padding:40px 0">최근 경기 기록이 없어요.</div>'}
         <div class="stat-rows" style="margin-top:12px">
           <div class="stat-row"><span>보유 브롤러</span><b>${brawlers.length}개</b></div>
@@ -664,8 +702,8 @@ function playerBtn(p, myTag, star) {
   const br = p.brawler || (p.brawlers && p.brawlers[0]) || {};
   const isMe = p.tag === '#' + cleanTag(myTag);
   return `<button class="tp ${isMe ? 'me' : ''}" onclick="event.stopPropagation(); openPlayer('${esc(p.tag)}')">
-    <img src="${IMG.brawler(br.id)}" alt="" onerror="${imgFallback}">
-    <span class="tn">${star ? '<span class="star">★</span> ' : ''}${esc(p.name)}<small>${esc(title(br.name))} · 파워 ${br.power ?? '-'}${br.trophies != null ? ' · ' + num(br.trophies) + '🏆' : ''}</small></span>
+    <img src="${IMG.brawler(br.id)}" alt="" onerror="imgErr(this)">
+    <span class="tn">${star ? '<span class="star">★</span> ' : ''}${esc(p.name)}<small>${esc(bName(br))} · 파워 ${br.power ?? '-'}${br.trophies != null ? ' · ' + num(br.trophies) + trIco : ''}</small></span>
   </button>`;
 }
 function renderMatches(list) {
@@ -691,15 +729,15 @@ function renderMatches(list) {
         <div class="match-content">
           <div class="match-left"><div class="match-result-text ${x.res}">${x.label}</div><div class="match-sub">${esc(TYPES[x.bt.type] || x.bt.type || '')}</div><div class="match-sub">${ago(x.time)}</div></div>
           <div class="match-center">
-            ${x.brawler ? `<img class="mb" src="${IMG.brawler(x.brawler.id)}" alt="" onerror="${imgFallback}">` : ''}
+            ${x.brawler ? `<img class="mb" src="${IMG.brawler(x.brawler.id)}" alt="" onerror="imgErr(this)">` : ''}
             <div style="min-width:0">
               <div>${modeChip(x.mode)} ${x.star ? '<span class="star" style="font-size:12px">★ 스타 플레이어</span>' : ''}</div>
               <div class="match-map">${esc(x.map || '-')}</div>
-              <div class="match-br">${x.brawler ? esc(title(x.brawler.name)) + ' · 파워 ' + (x.brawler.power ?? '-') : ''}</div>
+              <div class="match-br">${x.brawler ? esc(bName(x.brawler)) + ' · 파워 ' + (x.brawler.power ?? '-') : ''}</div>
             </div>
           </div>
           <div class="match-right">
-            <div class="match-tc ${tc > 0 ? 'w' : tc < 0 ? 'l' : ''}">${tc != null ? (tc > 0 ? '+' : '') + tc + ' 🏆' : ''}</div>
+            <div class="match-tc ${tc > 0 ? 'w' : tc < 0 ? 'l' : ''}">${tc != null ? (tc > 0 ? '+' : '') + tc + '' + trIco : ''}</div>
             <div class="match-sub">${dur}</div>
           </div>
         </div>
@@ -711,18 +749,24 @@ function renderMatches(list) {
 function renderBrawlerGrid(brawlers) {
   const box = document.getElementById('br-grid');
   box.innerHTML = brawlers.slice(0, current.brShown).map((b) => `
-    <div class="b-card">
+    <div class="b-card click" onclick="openBrawler(${b.id})">
       <span class="pw ${b.power >= 11 ? 'max' : ''}">P${b.power}</span>
       ${b.rank ? `<span class="rk">R${b.rank}</span>` : ''}
-      <img src="${IMG.brawler(b.id)}" alt="" loading="lazy" onerror="${imgFallback}">
-      <div class="bn">${esc(title(b.name))}</div>
-      <div class="bt">🏆 ${num(b.trophies)} <span style="opacity:.7">/ ${num(b.highestTrophies)}</span></div>
+      <img src="${IMG.brawler(b.id)}" alt="" loading="lazy" onerror="imgErr(this)">
+      <div class="bn">${esc(bName(b))}</div>
+      <div class="bt">${trIco}${num(b.trophies)} <span style="opacity:.7">/ ${num(b.highestTrophies)}</span></div>
+      ${ownedIcons(b)}
     </div>`).join('');
   const more = document.getElementById('br-more');
   if (more) more.remove();
   if (brawlers.length > current.brShown) {
     box.insertAdjacentHTML('afterend', `<button class="btn-load-more" id="br-more" onclick="current.brShown = 999; renderBrawlerGrid(sortedBrawlers())">브롤러 전체 보기 (${brawlers.length - current.brShown}개 더)</button>`);
   }
+}
+function ownedIcons(b) {
+  const one = (kind, x) => `<img class="own ${kind}" src="${IMG[kind](x.id)}" title="${esc(title(x.name))}" alt="" loading="lazy" onerror="imgErr(this)">`;
+  const html = (b.gadgets || []).map((x) => one('gadget', x)).join('') + (b.starPowers || []).map((x) => one('starPower', x)).join('') + (b.gears || []).map((x) => one('gear', x)).join('');
+  return html ? `<div class="owns">${html}</div>` : '';
 }
 const sortedBrawlers = () => (current.player.brawlers || []).slice().sort((a, b) => b.trophies - a.trophies);
 function copyLink() {
@@ -805,7 +849,7 @@ async function loadRotation() {
       const [n, c] = modeInfo(r.event.mode);
       return `<div class="shadcn-card rot-card">
         <div class="rot-head" style="background:${c}">${esc(n)}<small>${left(parseTime(r.endTime))}</small></div>
-        <div class="rot-map"><img src="${IMG.map(r.event.id)}" alt="" loading="lazy" onerror="${imgFallback}"></div>
+        <div class="rot-map"><img src="${IMG.map(r.event.id)}" alt="" loading="lazy" onerror="imgErr(this)"></div>
         <div class="rot-foot">${esc(r.event.map || '-')}${r.event.modifiers && r.event.modifiers.length ? `<small>변형: ${esc(r.event.modifiers.join(', '))}</small>` : ''}</div>
       </div>`;
     }).join('')}</div>`;
@@ -829,8 +873,8 @@ async function loadRanking() {
     const { items } = await bs(`/rankings/${region}/${kind}`);
     if (rankState.region !== region || rankState.kind !== kind) return;
     box.innerHTML = items.map((r) => kind === 'players'
-      ? `<div class="rank-row" onclick="openPlayer('${esc(r.tag)}')"><div class="rank-no ${r.rank <= 3 ? 'top' : ''}">${r.rank}</div><img src="${IMG.icon(r.icon && r.icon.id)}" alt="" loading="lazy" onerror="${imgFallback}"><div class="rank-name"><span ${nameColor(r.nameColor)}>${esc(r.name)}</span><small>${r.club ? esc(r.club.name) : '클럽 없음'}</small></div><div class="rank-tr">🏆 ${num(r.trophies)}</div></div>`
-      : `<div class="rank-row" onclick="openClub('${esc(r.tag)}')"><div class="rank-no ${r.rank <= 3 ? 'top' : ''}">${r.rank}</div><img src="${IMG.badge(r.badgeId)}" alt="" loading="lazy" onerror="${imgFallback}"><div class="rank-name">${esc(r.name)}<small>${esc(r.tag)} · 멤버 ${r.memberCount}명</small></div><div class="rank-tr">🏆 ${num(r.trophies)}</div></div>`
+      ? `<div class="rank-row" onclick="openPlayer('${esc(r.tag)}')"><div class="rank-no ${r.rank <= 3 ? 'top' : ''}">${r.rank}</div><img src="${IMG.icon(r.icon && r.icon.id)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="rank-name"><span ${nameColor(r.nameColor)}>${esc(r.name)}</span><small>${r.club ? esc(r.club.name) : '클럽 없음'}</small></div><div class="rank-tr">${trIco}${num(r.trophies)}</div></div>`
+      : `<div class="rank-row" onclick="openClub('${esc(r.tag)}')"><div class="rank-no ${r.rank <= 3 ? 'top' : ''}">${r.rank}</div><img src="${IMG.badge(r.badgeId)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="rank-name">${esc(r.name)}<small>${esc(r.tag)} · 멤버 ${r.memberCount}명</small></div><div class="rank-tr">${trIco}${num(r.trophies)}</div></div>`
     ).join('') || '<div class="error-state"><p>랭킹 정보가 없어요.</p></div>';
   } catch (e) { loaded.ranking = false; box.innerHTML = errorHtml(e); }
 }
@@ -859,7 +903,7 @@ async function openClub(tag) {
     box.innerHTML = `
       <div class="shadcn-card profile-top-card">
         <div class="profile-name-area">
-          <img class="profile-icon" src="${IMG.badge(c.badgeId)}" alt="" onerror="${imgFallback}" style="background:none;border:none">
+          <img class="profile-icon" src="${IMG.badge(c.badgeId)}" alt="" onerror="imgErr(this)" style="background:none;border:none">
           <div>
             <h2>${esc(c.name)}</h2>
             <div class="profile-meta"><span>${esc(c.tag)}</span><span>· ${esc(CLUB_TYPE[c.type] || c.type)}</span><span>· 필요 트로피 ${num(c.requiredTrophies)}</span></div>
@@ -869,48 +913,72 @@ async function openClub(tag) {
         <div class="trophy-badge"><div class="l">클럽 트로피</div><div class="v">${trophy}${num(c.trophies)}</div><div class="s">멤버 ${members.length}/30 · 평균 ${num(avg)}</div></div>
       </div>
       <div class="shadcn-card rank-wrap" style="max-width:none">
-        ${members.map((m, i) => `<div class="rank-row" onclick="openPlayer('${esc(m.tag)}')"><div class="rank-no ${i < 3 ? 'top' : ''}">${i + 1}</div><img src="${IMG.icon(m.icon && m.icon.id)}" alt="" loading="lazy" onerror="${imgFallback}"><div class="rank-name"><span ${nameColor(m.nameColor)}>${esc(m.name)}</span> <span class="role ${m.role}">${CLUB_ROLE[m.role] || m.role}</span><small>${esc(m.tag)}</small></div><div class="rank-tr">🏆 ${num(m.trophies)}</div></div>`).join('')}
+        ${members.map((m, i) => `<div class="rank-row" onclick="openPlayer('${esc(m.tag)}')"><div class="rank-no ${i < 3 ? 'top' : ''}">${i + 1}</div><img src="${IMG.icon(m.icon && m.icon.id)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="rank-name"><span ${nameColor(m.nameColor)}>${esc(m.name)}</span> <span class="role ${m.role}">${CLUB_ROLE[m.role] || m.role}</span><small>${esc(m.tag)}</small></div><div class="rank-tr">${trIco}${num(m.trophies)}</div></div>`).join('')}
       </div>`;
   } catch (e) { box.innerHTML = errorHtml(e, '클럽'); }
 }
 
 // ===================== 브롤러 도감 =====================
-let brawlerList = [];
+// 사이트에 들어 있는 최신 브롤러 데이터(/data/brawlers.json, 가젯·스타파워 설명 포함)를 쓴다
+const RARITY = { Common: '기본', Rare: '희귀', 'Super Rare': '초희귀', Epic: '영웅', Mythic: '신화', Legendary: '전설', 'Ultra Legendary': '초전설' };
+const RARITY_ORDER = ['Common', 'Rare', 'Super Rare', 'Epic', 'Mythic', 'Legendary', 'Ultra Legendary'];
+const CLASS = { 'Damage Dealer': '대미지 딜러', Tank: '탱커', Marksman: '저격수', Artillery: '투척', Assassin: '암살자', Support: '서포터', Controller: '컨트롤러' };
+let brawlerList = [], dexState = { rarity: 'all', cls: 'all' };
+let dexPromise = null;
+function loadDexData() {
+  if (!dexPromise) dexPromise = fetch('/data/brawlers.json').then((r) => r.json()).then((d) => (brawlerList = d.brawlers));
+  return dexPromise;
+}
 async function loadBrawlers() {
   loaded.brawlers = true;
   const box = document.getElementById('brawlers-result');
   box.innerHTML = loadingHtml();
-  try {
-    const { items } = await bs('/brawlers');
-    brawlerList = items.slice().sort((a, b) => a.id - b.id);
-    box.innerHTML = `<div class="brawler-grid">${brawlerList.map((b) => `
+  try { await loadDexData(); }
+  catch (e) { loaded.brawlers = false; dexPromise = null; box.innerHTML = errorHtml(e); return; }
+  const chips = (id, key, list, label) => {
+    document.getElementById(id).innerHTML = [['all', '전체']].concat(list.map((v) => [v, label[v] || v]))
+      .map(([v, n]) => `<button class="mt-chip ${dexState[key] === v ? 'active' : ''}" onclick="dexState.${key}='${v}'; loadBrawlers()">${n}</button>`).join('');
+  };
+  chips('dex-rarity', 'rarity', RARITY_ORDER, RARITY);
+  chips('dex-class', 'cls', Object.keys(CLASS), CLASS);
+  renderDex();
+}
+function renderDex() {
+  const q = document.getElementById('dex-search').value.trim().toLowerCase();
+  const list = brawlerList.filter((b) => (dexState.rarity === 'all' || b.rarity === dexState.rarity) && (dexState.cls === 'all' || b.class === dexState.cls) && (!q || b.name.toLowerCase().includes(q)));
+  document.getElementById('brawlers-result').innerHTML = `<div class="dex-count">${list.length}명의 브롤러</div><div class="brawler-grid">${list.map((b) => `
       <div class="b-card click" onclick="openBrawler(${b.id})">
-        <img src="${IMG.brawler(b.id)}" alt="" loading="lazy" onerror="${imgFallback}">
-        <div class="bn">${esc(title(b.name))}</div>
-        <div class="bt">가젯 ${(b.gadgets || []).length} · 스타파워 ${(b.starPowers || []).length}</div>
+        <img src="${IMG.brawler(b.id)}" alt="" loading="lazy" onerror="imgErr(this)">
+        <div class="bn">${esc(b.name)}</div>
+        <div class="bt">${esc(RARITY[b.rarity] || b.rarity)} · ${esc(CLASS[b.class] || b.class)}</div>
+        <div class="owns">${b.gadgets.map((g) => `<img class="own" src="${IMG.gadget(g.id)}" alt="" loading="lazy" onerror="imgErr(this)">`).join('')}${b.starPowers.map((g) => `<img class="own" src="${IMG.starPower(g.id)}" alt="" loading="lazy" onerror="imgErr(this)">`).join('')}</div>
+        <div class="rb" style="background:${b.color}"></div>
       </div>`).join('')}</div>`;
-  } catch (e) { loaded.brawlers = false; box.innerHTML = errorHtml(e); }
 }
 async function openBrawler(id) {
+  await loadDexData().catch(() => {});
   const b = brawlerList.find((x) => x.id === id);
   if (!b) return;
   const body = document.getElementById('info-body');
+  const acc = (kind, list) => list.map((g) => `<div class="acc-item"><img src="${IMG[kind](g.id)}" alt="" onerror="imgErr(this)"><div><b>${esc(g.name)}</b><span>${esc(g.desc)}</span></div></div>`).join('') || '<div class="match-sub">없음</div>';
   const head = `<button class="modal-close-btn" onclick="closeModal('info-modal')">✕</button>
-    <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px">
-      <img src="${IMG.brawler(b.id)}" alt="" style="width:72px;height:72px" onerror="${imgFallback}">
-      <div><h3 style="font-size:22px;font-weight:900">${esc(title(b.name))}</h3></div>
+    <div class="bd-top">
+      <img class="bd-model ${b.model ? '' : 'icon'}" src="${b.model ? IMG.model(b.id) : IMG.brawler(b.id)}" alt="" onerror="imgErr(this)">
+      <div>
+        <div class="bd-name">${esc(b.name)}</div>
+        <div class="bd-tags"><span class="bd-tag" style="background:${b.color}; color:#1D1D1F">${esc(RARITY[b.rarity] || b.rarity)}</span><span class="bd-tag">${esc(CLASS[b.class] || b.class)}</span>${b.released ? '' : '<span class="bd-tag">출시 예정</span>'}</div>
+        <div class="bd-desc">${esc(b.desc)}</div>
+      </div>
     </div>
-    <div class="card-title">가젯</div>
-    <div class="acc-list">${(b.gadgets || []).map((g) => `<div class="acc-item"><b>${esc(title(g.name))}</b></div>`).join('') || '<div class="match-sub">없음</div>'}</div>
-    <div class="card-title" style="margin-top:16px">스타 파워</div>
-    <div class="acc-list">${(b.starPowers || []).map((g) => `<div class="acc-item"><b>${esc(title(g.name))}</b></div>`).join('') || '<div class="match-sub">없음</div>'}</div>
-    <div class="card-title" style="margin-top:20px">한국 ${esc(title(b.name))} 랭킹 TOP 10</div>`;
+    <div class="card-title">가젯</div><div class="acc-list">${acc('gadget', b.gadgets)}</div>
+    <div class="card-title" style="margin-top:16px">스타 파워</div><div class="acc-list">${acc('starPower', b.starPowers)}</div>
+    <div class="card-title" style="margin-top:20px">한국 ${esc(b.name)} 랭킹 TOP 10</div>`;
   body.innerHTML = head + loadingHtml();
   openModal('info-modal');
   try {
     const { items } = await bs(`/rankings/kr/brawlers/${id}`);
-    body.innerHTML = head + `<div>${items.slice(0, 10).map((r) => `<div class="rank-row" style="padding:10px 6px" onclick="openPlayer('${esc(r.tag)}')"><div class="rank-no ${r.rank <= 3 ? 'top' : ''}">${r.rank}</div><img src="${IMG.icon(r.icon && r.icon.id)}" alt="" loading="lazy" onerror="${imgFallback}"><div class="rank-name"><span ${nameColor(r.nameColor)}>${esc(r.name)}</span><small>${r.club ? esc(r.club.name) : '클럽 없음'}</small></div><div class="rank-tr">🏆 ${num(r.trophies)}</div></div>`).join('') || '<div class="match-sub">랭킹 정보가 없어요.</div>'}</div>`;
-  } catch (e) { body.innerHTML = head + errorHtml(e); }
+    body.innerHTML = head + `<div>${items.slice(0, 10).map((r) => `<div class="rank-row" style="padding:10px 6px" onclick="openPlayer('${esc(r.tag)}')"><div class="rank-no ${r.rank <= 3 ? 'top' : ''}">${r.rank}</div><img src="${IMG.icon(r.icon && r.icon.id)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="rank-name"><span ${nameColor(r.nameColor)}>${esc(r.name)}</span><small>${r.club ? esc(r.club.name) : '클럽 없음'}</small></div><div class="rank-tr">${trIco}${num(r.trophies)}</div></div>`).join('') || '<div class="match-sub">랭킹 정보가 없어요.</div>'}</div>`;
+  } catch (e) { body.innerHTML = head + '<div class="match-sub" style="padding:12px 0">랭킹은 API 키 설정 후 볼 수 있어요.</div>'; }
 }
 
 // ===================== 테마 =====================
@@ -918,6 +986,7 @@ function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
   try { localStorage.setItem('bwl_theme', t); } catch (e) {}
   document.querySelectorAll('#theme-choose button').forEach((b) => b.classList.toggle('active', b.dataset.t === t));
+  document.getElementById('logo-icon').src = t === 'light' ? '/brand/logo-icon.png' : `/brand/logo-icon-${t}.png`;
 }
 document.querySelectorAll('#theme-choose button').forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.t)));
 applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
@@ -925,6 +994,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.q
 
 // ===================== 시작 =====================
 renderRecent();
+loadDexData().catch(() => {});
 (function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('p/')) openPlayer(h.slice(2));
