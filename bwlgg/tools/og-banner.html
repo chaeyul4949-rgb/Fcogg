@@ -22,27 +22,24 @@ h1 .sub { color: #86868B; }
 .chip.on { background: #1D1D1F; color: #fff; border-color: #1D1D1F; }
 .card { position: absolute; background: rgba(255,255,255,0.9); border: 1px solid rgba(255,255,255,0.95); border-radius: 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.10); }
 .c1 { left: 680px; top: 104px; width: 400px; padding: 18px 24px; transform: rotate(3deg); }
-.c2 { left: 640px; top: 236px; width: 440px; padding: 24px 28px; }
+.c2 { left: 660px; top: 250px; width: 400px; padding: 20px 24px; }
 .l { font-size: 16px; font-weight: 700; color: #86868B; }
 .glabel { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 26px; font-weight: 900; color: #5856D6; }
 .glabel b { font-size: 26px; color: #1D1D1F; }
 .gbar { height: 10px; border-radius: 99px; background: #EEEEF3; margin-top: 10px; overflow: hidden; }
 .gbar div { width: 64%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5856D6, #2F9BFF); }
-.tro { display: flex; align-items: center; gap: 10px; }
-.tro svg { width: 30px; height: 30px; }
-.tro .v { font-size: 34px; font-weight: 900; letter-spacing: -1px; }
-.tro .s { margin-left: auto; font-size: 16px; font-weight: 700; color: #86868B; }
-.tro .s b { color: #1D1D1F; }
-hr { border: 0; border-top: 1px solid #EEEEF3; margin: 16px 0 14px; }
+.hd { display: flex; justify-content: space-between; align-items: center; }
+.hd .tr { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 900; color: #1D1D1F; }
+.hd .tr img { height: 24px; }
 .row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 2px; }
-.wr { font-size: 40px; font-weight: 900; letter-spacing: -1px; color: #34C759; }
-.wr small { font-size: 20px; margin-left: 2px; }
-.wl { font-size: 18px; font-weight: 800; }
+.wr { font-size: 32px; font-weight: 900; letter-spacing: -1px; color: #34C759; }
+.wr small { font-size: 17px; margin-left: 2px; }
+.wl { font-size: 16px; font-weight: 800; }
 .wl .w { color: #34C759; } .wl .d { color: #FF9500; } .wl .ls { color: #FF3B30; }
-.bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+.bar { display: flex; height: 7px; border-radius: 99px; overflow: hidden; margin-top: 8px; }
 .bar i { display: block; }
-.brs { display: flex; gap: 10px; margin-top: 14px; }
-.br { width: 46px; height: 46px; border-radius: 12px; border: 3px solid; overflow: hidden; background: #fff; }
+.brs { display: flex; gap: 8px; margin-top: 12px; }
+.br { width: 38px; height: 38px; border-radius: 10px; border: 2px solid; overflow: hidden; background: #fff; }
 .br img { width: 100%; height: 100%; display: block; }
 </style></head>
 <body>
@@ -59,9 +56,7 @@ hr { border: 0; border-top: 1px solid #EEEEF3; margin: 16px 0 14px; }
   <div class="gbar"><div></div></div>
 </div>
 <div class="card c2">
-  <div class="tro"><svg viewBox="0 0 24 24" fill="#FFB800"><path d="M6 3h12v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A6 6 0 0 1 7.3 12H7a4 4 0 0 1-4-4V5h3zm0 4H5v1a2 2 0 0 0 1 1.7zm12 0v2.7A2 2 0 0 0 19 8V7z"/></svg><div class="v">52,480</div><div class="s">최고 <b>53,120</b></div></div>
-  <hr>
-  <div class="l">최근 25경기</div>
+  <div class="hd"><div class="l">최근 25경기</div><div class="tr"><img src="/img/ui/trophy.webp" alt="">52,480</div></div>
   <div class="row"><div class="wr">68<small>%</small></div><div class="wl"><span class="w">17승</span> <span class="d">1무</span> <span class="ls">7패</span></div></div>
   <div class="bar"><i style="width:68%;background:#34C759"></i><i style="width:4%;background:#FF9500"></i><i style="width:28%;background:#FF3B30"></i></div>
   <div class="brs">
