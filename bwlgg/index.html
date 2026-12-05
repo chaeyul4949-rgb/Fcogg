@@ -743,7 +743,8 @@ async function findNames(q, limit) {
     if (!old || score < old[0]) hits.set(x[0], [score, [x[0], x[1], x[2] || (old && old[1][2]) || 0, x[3] || (old && old[1][3]) || '', x[4] || (old && old[1][4]) || 0]]);
   };
   for (const x of list) consider(x, x[5]);
-  for (const x of shard) consider(x, normName(x[1]));
+  // 조각 파일 한 줄: [태그, 닉네임, 트로피÷100, 아이콘-28000000] (뒤쪽 값은 없을 수 있음)
+  for (const x of shard) consider([x[0], x[1], (x[2] || 0) * 100, '', x[3] ? 28000000 + x[3] : 0], normName(x[1]));
   return [...hits.values()].sort((a, b) => a[0] - b[0] || b[1][2] - a[1][2]).slice(0, limit).map((h) => h[1]);
 }
 const pIcon = (x) => `<img class="np-ic" src="${IMG.icon(x[4] || 28000000)}" alt="" loading="lazy" onerror="imgErr(this)">`;

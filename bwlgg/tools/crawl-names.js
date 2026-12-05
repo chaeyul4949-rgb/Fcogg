@@ -4,6 +4,9 @@
 // 사용법 (bwlgg 폴더에서):  node tools/crawl-names.js
 //   - 사이트의 /api/bs 중계를 거치므로 API 키가 필요 없다. (SITE=https://bwlgg.xyz)
 //   - 중간에 멈춰도 WORK 폴더에 받은 것이 남아 이어서 받는다.
+//   - BATTLELOGS=숫자 를 주면, 모은 플레이어 중 무작위로 그만큼의 최근 경기 기록을 받아
+//     함께 경기한 플레이어(클럽이 없거나 트로피가 낮은 사람 포함)까지 넓게 모은다.
+//     절반은 처음 모은 플레이어에서, 나머지 절반은 경기 기록에서 새로 찾은 플레이어에서 고른다.
 const fs = require('fs');
 const path = require('path');
 
@@ -22,10 +25,10 @@ function shardOf(norm) {
   return ((cs[0] || 0) * 131 + (cs[1] || 0)) % SHARDS;
 }
 
-async function bs(p, tries = 4) {
+async function bs(p, q = '', tries = 4) {
   for (let i = 0; i < tries; i++) {
     try {
-      const r = await fetch(`${SITE}/api/bs?p=${encodeURIComponent(p)}`);
+      const r = await fetch(`${SITE}/api/bs?p=${encodeURIComponent(p)}${q}`);
       if (r.status === 404) return null;
       if (r.ok) return await r.json();
     } catch (e) { /* 다시 시도 */ }
@@ -79,6 +82,34 @@ async function main() {
   });
   await new Promise((r) => out.end(r));
 
+  // 2-2) 경기 기록으로 넓히기
+  const N = Number(process.env.BATTLELOGS || 0);
+  const blFile = path.join(WORK, 'battles.jsonl');
+  const blDone = new Set(), blFound = new Map();
+  if (fs.existsSync(blFile)) fs.readFileSync(blFile, 'utf8').split('\n').forEach((l) => {
+    if (!l) return; const b = JSON.parse(l); blDone.add(b.t); b.p.forEach(([t, n]) => blFound.set(t, n));
+  });
+  if (N > 0) {
+    const base = new Set(rank.players.map((x) => x[0]));
+    fs.readFileSync(memFile, 'utf8').split('\n').forEach((l) => { if (l) JSON.parse(l).m.forEach((x) => base.add(x[0])); });
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const bout = fs.createWriteStream(blFile, { flags: 'a' });
+    const run = async (cands, n, label) => {
+      const pick = shuffle(cands.filter((t) => !blDone.has(t))).slice(0, Math.max(0, n));
+      console.log(`경기 기록 ${label}: ${pick.length}명`);
+      await pool(pick, CONC, async (tag) => {
+        const r = await bs(`/players/${encodeURIComponent(tag)}/battlelog`, '&names=1');
+        const ps = (r && r.players) || [];
+        blDone.add(tag); ps.forEach(([t, nm]) => blFound.set(t, nm));
+        bout.write(JSON.stringify({ t: tag, p: ps }) + '\n');
+      });
+    };
+    const half = Math.ceil(N / 2);
+    await run([...base], half - [...blDone].filter((t) => base.has(t)).length, '1차(모은 플레이어)');
+    await run([...blFound.keys()].filter((t) => !base.has(t)), N - blDone.size, '2차(새로 찾은 플레이어)');
+    await new Promise((r) => bout.end(r));
+  }
+
   // 3) 합치기
   const players = new Map();
   const add = (tag, name, trophies, club, icon) => {
@@ -93,13 +124,19 @@ async function main() {
     c.m.forEach((x) => add(x[0], x[1], x[2], c.n, x[3]));
   });
   rank.players.forEach((x) => add(...x));
+  for (const [t, n] of blFound) add(t, n, 0, '', 0);
 
-  // 4) 나눠 저장: 각 파일은 [태그, 닉네임, 트로피, 클럽, 아이콘] 목록 (트로피 높은 순)
+  // 4) 나눠 저장 (용량을 줄이려고 짧게): [태그, 닉네임, 트로피÷100, 아이콘-28000000], 모르는 값은 뒤에서부터 생략
   const shards = Array.from({ length: SHARDS }, () => []);
-  for (const x of players.values()) { const n = normName(x[1]); if (n) shards[shardOf(n)].push(x); }
+  for (const x of players.values()) {
+    const n = normName(x[1]); if (!n) continue;
+    const row = [x[0], x[1], Math.round((x[2] || 0) / 100), x[4] ? x[4] - 28000000 : 0];
+    while (row.length > 2 && !row[row.length - 1]) row.pop();
+    shards[shardOf(n)].push(row);
+  }
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
-  shards.forEach((s, i) => { s.sort((a, b) => b[2] - a[2]); fs.writeFileSync(path.join(OUT, `${i}.json`), JSON.stringify(s)); });
+  shards.forEach((s, i) => { s.sort((a, b) => (b[2] || 0) - (a[2] || 0)); fs.writeFileSync(path.join(OUT, `${i}.json`), JSON.stringify(s)); });
   fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify({ updated: new Date().toISOString(), players: players.size, clubs: rank.clubs.length, shards: SHARDS }));
   console.log(`완료: 플레이어 ${players.size}명`);
 }
