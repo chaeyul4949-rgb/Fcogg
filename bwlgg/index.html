@@ -14,8 +14,12 @@
   <meta property="og:site_name" content="BWL.GG">
   <meta property="og:title" content="BWL.GG | 브롤스타즈 전적 검색">
   <meta property="og:description" content="브롤러의 모든 기록, 분석의 시작. 브롤스타즈 전적 검색 · 랭킹 · 맵 로테이션 · 브롤러 도감">
-  <meta property="og:image" content="/brand/icon-512.png">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:url" content="https://bwlgg.xyz/">
+  <meta property="og:image" content="https://bwlgg.xyz/brand/og-banner.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bwlgg.xyz/brand/og-banner.png">
 
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -702,6 +706,7 @@ function renderPlayer() {
           </div>
           <div class="action-btns">
             <button class="action-btn" onclick="openPlayer('${esc(p.tag)}')">전적 갱신</button>
+            <button class="action-btn" onclick="shareLink()">공유하기</button>
             <button class="action-btn" onclick="copyLink()">링크 복사</button>
             <button class="action-btn" onclick="compareWith('${esc(p.tag)}')">1:1 비교</button>
           </div>
@@ -887,8 +892,14 @@ function ownedIcons(b) {
   return html ? `<div class="owns">${html}</div>` : '';
 }
 const sortedBrawlers = () => (current.player.brawlers || []).slice().sort((a, b) => b.trophies - a.trophies);
+// 공유 링크(/s/태그): 카톡·디스코드에 이름·트로피·성장도·승률이 담긴 미리보기가 뜬다
+const shareUrl = () => location.origin + '/s/' + cleanTag(current.player.tag);
+function shareLink() {
+  if (!navigator.share) return copyLink();
+  navigator.share({ title: current.player.name + '님의 브롤스타즈 전적 | BWL.GG', url: shareUrl() }).catch(() => {});
+}
 function copyLink() {
-  const url = location.origin + location.pathname + '#p/' + cleanTag(current.player.tag);
+  const url = shareUrl();
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast('링크를 복사했어요.'), () => prompt('링크를 복사하세요', url));
 }
 function compareWith(tag) { document.getElementById('h2h-1').value = cleanTag(tag); document.getElementById('h2h-2').value = ''; switchTab('h2h'); document.getElementById('h2h-2').focus(); }

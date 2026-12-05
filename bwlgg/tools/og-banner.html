@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- 공유 미리보기 배너(brand/og-banner.png) 원본. bwlgg 폴더를 로컬 서버로 띄운 뒤 1200x630으로 캡처한다. -->
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Pretendard', sans-serif; letter-spacing: -0.02em; }
+body { width: 1200px; height: 630px; overflow: hidden; position: relative; background: #F5F5F7; color: #1D1D1F; }
+.bg { position: absolute; inset: 0;
+  background: radial-gradient(560px circle at 82% 4%, rgba(255,184,0,0.30), transparent 62%),
+              radial-gradient(620px circle at 46% 108%, rgba(88,86,214,0.22), transparent 62%),
+              radial-gradient(520px circle at 104% 92%, rgba(255,59,48,0.14), transparent 60%); }
+.grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(0,0,0,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.025) 1px, transparent 1px); background-size: 40px 40px; }
+.left { position: absolute; left: 76px; top: 86px; }
+.logo { display: flex; align-items: center; font-size: 50px; font-weight: 900; letter-spacing: -2px; }
+.logo img { width: 58px; height: 58px; margin-right: 14px; }
+.logo span { color: #86868B; font-weight: 800; }
+h1 { margin-top: 44px; font-size: 64px; font-weight: 900; line-height: 1.18; letter-spacing: -2.5px; }
+h1 .sub { color: #86868B; }
+.desc { margin-top: 26px; font-size: 22px; font-weight: 600; color: #86868B; }
+.chips { display: flex; gap: 12px; margin-top: 30px; }
+.chip { height: 50px; padding: 0 24px; border-radius: 99px; display: flex; align-items: center; font-size: 19px; font-weight: 800; background: #fff; border: 1px solid #E5E5EA; }
+.chip.on { background: #1D1D1F; color: #fff; border-color: #1D1D1F; }
+.card { position: absolute; background: rgba(255,255,255,0.82); border: 1px solid rgba(255,255,255,0.95); border-radius: 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.10); backdrop-filter: blur(10px); }
+.c1 { left: 640px; top: 74px; width: 470px; padding: 24px 28px; transform: rotate(3deg); }
+.c2 { left: 620px; top: 232px; width: 440px; padding: 26px 30px; }
+.l { font-size: 17px; font-weight: 700; color: #86868B; }
+.glabel { font-size: 34px; font-weight: 900; margin-top: 6px; background: linear-gradient(90deg, #5856D6, #2F9BFF); -webkit-background-clip: text; color: transparent; display: flex; justify-content: space-between; align-items: baseline; }
+.glabel b { font-size: 34px; color: #1D1D1F; -webkit-text-fill-color: #1D1D1F; }
+.gbar { height: 12px; border-radius: 99px; background: #F2F2F7; margin-top: 14px; overflow: hidden; }
+.gbar div { width: 64%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5856D6, #2F9BFF); box-shadow: 0 0 12px rgba(88,86,214,0.5); }
+.big { font-size: 84px; font-weight: 900; letter-spacing: -3px; line-height: 1.05; margin-top: 4px; }
+.big small { font-size: 34px; color: #86868B; margin-left: 4px; }
+.bar { display: flex; height: 14px; border-radius: 99px; overflow: hidden; margin-top: 14px; }
+.bar i { display: block; }
+.brs { display: flex; gap: 12px; margin-top: 20px; align-items: center; }
+.br { width: 56px; height: 56px; border-radius: 16px; border: 3px solid; padding: 0; overflow: hidden; background: #fff; }
+.br img { width: 100%; height: 100%; display: block; }
+.brs .t { margin-left: auto; white-space: nowrap; font-size: 18px; font-weight: 800; color: #86868B; }
+</style></head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+<div class="left">
+  <div class="logo"><img src="/brand/logo-icon.png" alt="">BWL<span>.GG</span></div>
+  <h1><span class="sub">브롤러의 모든 기록,</span><br>분석의 시작.</h1>
+  <div class="desc">브롤스타즈 전적 검색 · 1:1 비교 · 랭킹</div>
+  <div class="chips"><div class="chip on">전적 검색</div><div class="chip">계정 성장도</div><div class="chip">브롤러 도감</div></div>
+</div>
+<div class="card c1">
+  <div class="l">계정 성장도</div>
+  <div class="glabel">성장된 계정 <b>64</b></div>
+  <div class="gbar"><div></div></div>
+</div>
+<div class="card c2">
+  <div class="l">최근 25경기 승률</div>
+  <div class="big">68<small>%</small></div>
+  <div class="bar"><i style="width:68%;background:#34C759"></i><i style="width:4%;background:#FF9500"></i><i style="width:28%;background:#FF3B30"></i></div>
+  <div class="brs">
+    <div class="br" style="border-color:#fff11e"><img src="/img/brawlers/16000111.webp" alt=""></div>
+    <div class="br" style="border-color:#fe5e72"><img src="/img/brawlers/16000110.webp" alt=""></div>
+    <div class="br" style="border-color:#d850ff"><img src="/img/brawlers/16000037.webp" alt=""></div>
+    <div class="br" style="border-color:#68fd58"><img src="/img/brawlers/16000000.webp" alt=""></div>
+    <div class="t">17승 1무 7패</div>
+  </div>
+</div>
+</body></html>
