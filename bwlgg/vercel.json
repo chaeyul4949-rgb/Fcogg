@@ -1,5 +1,8 @@
 {
   "rewrites": [
     { "source": "/s/:tag", "destination": "/api/share?tag=:tag" }
-  ]
+  ],
+  "functions": {
+    "api/names.js": { "maxDuration": 60 }
+  }
 }

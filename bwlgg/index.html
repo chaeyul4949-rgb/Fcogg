@@ -228,12 +228,17 @@
     .growth-steps { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted-foreground); }
     .growth-steps span.on { color: var(--foreground); font-weight: 900; }
     .growth-comment { font-size: 14px; font-weight: 600; margin-top: 14px; line-height: 1.6; }
-    .mg-card { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 16px; }
-    .mg-stat { background: var(--background); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; }
-    .mg-stat .l { font-size: 11px; font-weight: 700; color: var(--muted-foreground); }
-    .mg-stat .v { font-size: 15px; font-weight: 900; }
-    .mg-stat .p { height: 4px; border-radius: 99px; background: var(--muted); margin-top: 6px; overflow: hidden; }
-    .mg-stat .p div { height: 100%; background: var(--foreground); border-radius: 99px; }
+    .gc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+    @media (max-width: 760px) { .gc-grid { grid-template-columns: repeat(2, 1fr); } }
+    .gc-cat { background: var(--background); border: 1px solid var(--border); border-radius: 14px; padding: 14px 14px 12px; min-width: 0; }
+    .gc-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 800; }
+    .gc-head span { color: var(--cc); }
+    .gc-head b { font-size: 22px; font-weight: 900; }
+    .gc-head small { font-size: 12px; color: var(--muted-foreground); margin-left: 1px; }
+    .gc-bar { height: 6px; border-radius: 99px; background: var(--muted); margin: 8px 0 10px; overflow: hidden; }
+    .gc-bar div { height: 100%; border-radius: 99px; background: var(--cc); }
+    .gc-line { font-size: 13px; font-weight: 700; }
+    .gc-sub { font-size: 12px; font-weight: 600; color: var(--muted-foreground); margin-top: 3px; line-height: 1.4; }
     .b-card.click:hover { border-color: var(--muted-foreground); transform: translateY(-2px); }
 
     .btn-load-more { width: 100%; height: 48px; background: transparent; border: 1px dashed var(--border); color: var(--muted-foreground); font-size: 14px; font-weight: 700; border-radius: 12px; margin-top: 14px; cursor: pointer; }
@@ -360,13 +365,13 @@
   <div id="tab-search" class="tab-content active">
     <div class="hero-search-section" id="hero-section">
       <h1 class="hero-title"><span class="hero-sub">태그 하나로,</span><br><span>내 계정의 모든 것.</span></h1>
-      <p class="hero-desc">플레이어 태그를 입력하여 트로피, 최근 승률, 브롤러 기록을 한눈에 확인하세요.</p>
+      <p class="hero-desc">닉네임이나 플레이어 태그를 입력하여 트로피, 최근 승률, 브롤러 기록을 한눈에 확인하세요.</p>
       <div class="pill-search-box">
-        <span class="hash">#</span>
-        <input type="text" id="search-input" placeholder="플레이어 태그 입력 (예: 2PP)" enterkeyhint="search" autocomplete="off" onkeydown="if(event.key==='Enter') searchPlayer()">
+        <span class="hash" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="vertical-align:-3px"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+        <input type="text" id="search-input" placeholder="닉네임 또는 #태그 입력" enterkeyhint="search" autocomplete="off" onkeydown="if(event.key==='Enter') searchPlayer()">
         <button class="pill-search-btn" onclick="searchPlayer()">전적 검색</button>
       </div>
-      <p class="tag-help">태그는 게임 안에서 프로필 사진을 누르면 닉네임 아래에 있어요. 브롤스타즈 공식 API는 닉네임 검색을 지원하지 않습니다.</p>
+      <p class="tag-help">닉네임은 랭킹 상위 플레이어, 상위 클럽 멤버, 내가 본 전적에 나온 플레이어 중에서 찾아요. 안 나오면 태그로 검색해 주세요. 태그는 게임에서 프로필 사진을 누르면 닉네임 아래에 있어요.</p>
       <div class="recent-chips" id="recent-chips"></div>
     </div>
     <div id="search-result"></div>
@@ -511,7 +516,7 @@ const iName = (x) => itemNames[x.id] || title(x.name);
 const mName = (m) => (m && mapNames[m]) || m || '-';
 const modeInfo = (m) => MODES[m] || [m ? m.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()) : '알 수 없음', '#8E8E93'];
 const modeChip = (m) => { const [n, c] = modeInfo(m); return `<span class="mode-chip" style="background:${c}">${esc(n)}</span>`; };
-const trIco = '<svg class="tri" viewBox="0 0 24 24" width="13" height="13" fill="#FFB800" aria-hidden="true"><path d="M6 3h12v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A6 6 0 0 1 7.3 12H7a4 4 0 0 1-4-4V5h3zm0 4H5v1a2 2 0 0 0 1 1.7zm12 0v2.7A2 2 0 0 0 19 8V7z"/></svg>';
+const trIco = '<img class="tri" src="/img/ui/trophy.webp" alt="" aria-hidden="true" style="height:13px;width:auto;vertical-align:-1px;margin-right:3px">';
 const trophy = '<img src="/img/ui/trophy.webp" alt="" aria-hidden="true" style="height:18px;width:auto;vertical-align:-3px">';
 const imgFallback = "this.onerror=null;this.style.visibility='hidden'";
 // 사이트에 없는 이미지(새로 나온 브롤러 등)는 Brawlify CDN에서 받아온다
@@ -613,10 +618,61 @@ function renderRecent() {
 // ===================== 전적 검색 =====================
 let current = null; // { player, battles, filter, shown, brShown }
 function searchPlayer() {
-  const tag = cleanTag(document.getElementById('search-input').value);
-  if (!tag) return toast('플레이어 태그를 입력해 주세요.');
-  if (!validTag(tag)) return toast('올바른 태그가 아니에요. (0 2 8 9 P Y L Q G R J C U V 만 사용)');
-  openPlayer(tag);
+  const raw = document.getElementById('search-input').value.trim();
+  const tag = cleanTag(raw);
+  if (!raw) return toast('닉네임이나 플레이어 태그를 입력해 주세요.');
+  // #으로 시작하거나, 숫자가 섞인 6자 이상 태그 모양이면 바로 태그로 연다
+  if (raw.startsWith('#') ? validTag(tag) : (validTag(tag) && tag.length >= 6 && /\d/.test(tag))) return openPlayer(tag);
+  if (raw.startsWith('#')) return toast('올바른 태그가 아니에요. (0 2 8 9 P Y L Q G R J C U V 만 사용)');
+  searchName(raw);
+}
+
+// ===================== 닉네임 검색 =====================
+// 공식 API에 닉네임 검색이 없어서, 서버가 모은 목록(/api/names)과 내가 본 전적에 나온 플레이어에서 찾는다
+let nameIndex = null;
+const normName = (s) => String(s || '').toLowerCase().replace(/\s+/g, '');
+function getSeen() { try { return JSON.parse(localStorage.getItem('bwl_seen') || '[]'); } catch (e) { return []; } }
+function rememberPlayers(battles) {
+  const seen = new Map(getSeen().map((x) => [x[0], x]));
+  (battles || []).forEach((b) => {
+    const bt = b.battle || {};
+    (bt.teams || (bt.players ? [bt.players] : [])).forEach((t) => t.forEach((p) => {
+      if (p.tag && p.name) { const t2 = cleanTag(p.tag); seen.delete(t2); seen.set(t2, [t2, p.name]); }
+    }));
+  });
+  try { localStorage.setItem('bwl_seen', JSON.stringify([...seen.values()].slice(-3000))); } catch (e) {}
+}
+function loadNames() {
+  if (!nameIndex) {
+    nameIndex = fetch('/api/names').then((r) => { if (!r.ok) throw new Error('names'); return r.json(); })
+      .then((d) => d.players || []).catch((e) => { nameIndex = null; throw e; });
+  }
+  return nameIndex;
+}
+async function searchName(q) {
+  const box = document.getElementById('search-result');
+  document.getElementById('hero-section').style.display = '';
+  history.replaceState(null, '', '#n/' + encodeURIComponent(q));
+  box.innerHTML = loadingHtml();
+  let server = [];
+  try { server = await loadNames(); } catch (e) { /* 서버 목록이 없어도 내가 본 플레이어에서는 찾는다 */ }
+  const key = normName(q);
+  const found = new Map();
+  getRecent().forEach((r) => found.set(r.tag, [r.tag, r.name, 0, '최근 검색']));
+  getSeen().forEach((x) => { if (!found.has(x[0])) found.set(x[0], [x[0], x[1], 0, '내가 본 전적']); });
+  server.forEach((x) => found.set(x[0], [x[0], x[1], x[2], x[3] ? '클럽 ' + x[3] : '']));
+  const hits = [...found.values()].map((x) => {
+    const n = normName(x[1]);
+    return { x, score: n === key ? 0 : n.startsWith(key) ? 1 : n.includes(key) ? 2 : -1 };
+  }).filter((h) => h.score >= 0).sort((a, b) => a.score - b.score || b.x[2] - a.x[2]).slice(0, 50);
+  const ct = cleanTag(q);
+  const tagTry = validTag(ct) ? `<div class="rank-row" onclick="openPlayer('${esc(ct)}')"><div class="rank-name">태그 #${esc(ct)}로 검색<small>닉네임이 아니라 태그라면 여기를 누르세요</small></div></div>` : '';
+  box.innerHTML = `<div class="shadcn-card rank-wrap">
+    <div style="padding:14px 20px;font-weight:800;border-bottom:1px solid var(--border)">"${esc(q)}" 검색 결과 <small style="color:var(--muted-foreground);font-weight:600">${hits.length}명${hits.length === 50 ? ' 이상' : ''}</small></div>
+    ${tagTry}
+    ${hits.map(({ x }) => `<div class="rank-row" onclick="openPlayer('${esc(x[0])}')"><div class="rank-name">${esc(x[1])}<small>#${esc(x[0])}${x[3] ? ' · ' + esc(x[3]) : ''}</small></div>${x[2] ? `<div class="rank-tr">${trIco}${num(x[2])}</div>` : ''}</div>`).join('')}
+    ${hits.length ? '' : `<div class="error-state"><p>찾는 닉네임이 없어요.</p><p style="font-size:13px;color:var(--muted-foreground)">닉네임은 랭킹 상위 플레이어, 상위 클럽 멤버, 내가 본 전적에 나온 플레이어만 찾을 수 있어요. 태그로 검색해 주세요.</p></div>`}
+  </div>`;
 }
 async function openPlayer(tag) {
   tag = cleanTag(tag);
@@ -633,6 +689,7 @@ async function openPlayer(tag) {
     await loadDexData().catch(() => {});
     current = { player, battles: log.items || [], filter: 'all', shown: 10, brShown: 18 };
     addRecent(cleanTag(player.tag), player.name);
+    rememberPlayers(current.battles);
     renderPlayer();
   } catch (e) {
     document.getElementById('hero-section').style.display = '';
@@ -755,7 +812,8 @@ function renderPlayer() {
   renderMatches(list);
   renderBrawlerGrid(brawlers);
 }
-// 계정 성장도: 브롤러 수집, 파워, 파워 11, 가젯·스타파워·기어 보유, 트로피를 합쳐 100점으로 본다
+// 계정 성장도: 수집 · 스펙 · 푸시 · 프레스티지 네 가지를 각각 100점으로 보고, 평균을 계정 점수로 쓴다
+// (api/share.js 의 growth()와 같은 계산)
 const GROWTH = [
   [85, '완성형 계정', '거의 모든 브롤러를 키운 최상위 계정이에요.', ['#FFD43B', '#FF6B6B', '#C850FF']],
   [70, '고성장 계정', '대부분의 브롤러가 강하게 성장한 계정이에요.', ['#FF8A00', '#FF3B6B']],
@@ -764,41 +822,59 @@ const GROWTH = [
   [12, '초반 성장 계정', '이제 막 브롤러를 모으고 키우기 시작한 계정이에요.', ['#5AB3FF', '#7FD3FF']],
   [0, '입문 계정', '브롤스타즈를 막 시작한 계정이에요.', ['#A0A0A8', '#C8C8D0']],
 ];
+const GROWTH_CAT = {
+  collect: ['수집', '#34C759', '아직 없는 브롤러와 가젯·스타 파워를 모으면 수집 점수가 올라가요.'],
+  spec: ['스펙', '#5856D6', '파워 11 브롤러와 기어·버피를 늘리면 스펙 점수가 올라가요.'],
+  push: ['푸시', '#FF9500', '트로피를 올리면 푸시 점수가 올라가요.'],
+  prestige: ['프레스티지', '#C850FF', '브롤러를 1,000트로피씩 올려 프레스티지를 쌓아 보세요.'],
+};
 function growthOf(p) {
-  const total = brawlerList.filter((b) => b.released).length || 110;
   const br = p.brawlers || [];
+  const total = Math.max(brawlerList.filter((b) => b.released).length || 110, br.length);
   const sum = (f) => br.reduce((s, b) => s + f(b), 0);
   const cap = (v) => Math.max(0, Math.min(1, v));
-  const parts = {
-    collect: cap(br.length / total),
-    power: br.length ? cap(sum((b) => b.power) / br.length / 11) : 0,
-    max: cap(br.filter((b) => b.power >= 11).length / total),
-    gadget: cap(sum((b) => (b.gadgets || []).length) / (total * 2)),
-    star: cap(sum((b) => (b.starPowers || []).length) / (total * 2)),
-    gear: cap(sum((b) => (b.gears || []).length) / (total * 2)),
-    trophy: cap(Math.sqrt((p.trophies || 0) / 300000)),
+  const len = (a) => (a || []).length;
+  const d = {
+    owned: br.length, total,
+    gadgets: sum((b) => len(b.gadgets)), stars: sum((b) => len(b.starPowers)), gears: sum((b) => len(b.gears)), hypers: sum((b) => len(b.hyperCharges)),
+    p11: br.filter((b) => b.power >= 11).length, avgPower: br.length ? sum((b) => b.power) / br.length : 0,
+    buffies: sum((b) => Object.values(b.buffies || {}).filter(Boolean).length),
+    trophies: p.trophies || 0, highest: p.highestTrophies || 0, avgTrophies: br.length ? Math.round(sum((b) => b.trophies) / br.length) : 0,
+    maxStreak: br.reduce((m, b) => Math.max(m, b.maxWinStreak || 0), 0),
+    prestige: p.totalPrestigeLevel != null ? p.totalPrestigeLevel : sum((b) => b.prestigeLevel || 0),
+    presBy: [3, 2, 1].map((lv) => [lv, br.filter((b) => (b.prestigeLevel || 0) === lv).length]).filter((x) => x[1]),
+    presTop: br.reduce((m, b) => Math.max(m, b.prestigeLevel || 0), 0),
   };
-  const W = { collect: 20, power: 15, max: 20, gadget: 10, star: 10, gear: 5, trophy: 20 };
-  const score = Math.round(Object.keys(W).reduce((s, k) => s + parts[k] * W[k], 0));
+  const cats = {
+    collect: 60 * cap(d.owned / total) + 15 * cap(d.gadgets / (total * 2)) + 15 * cap(d.stars / (total * 2)) + 10 * cap(d.hypers / (total * 0.8)),
+    spec: 30 * cap(d.avgPower / 11) + 40 * cap(d.p11 / total) + 15 * cap(d.gears / (total * 2)) + 15 * cap(d.buffies / (total * 3)),
+    push: 100 * cap(Math.sqrt(d.trophies / 300000)),
+    prestige: 100 * cap(Math.sqrt(d.prestige / (total * 3))),
+  };
+  Object.keys(cats).forEach((k) => { cats[k] = Math.round(cats[k]); });
+  const score = Math.round((cats.collect + cats.spec + cats.push + cats.prestige) / 4);
   const tier = GROWTH.find((g) => score >= g[0]);
-  const TIP = {
-    collect: '아직 없는 브롤러를 모으면 성장도가 크게 올라가요.',
-    power: '보유 브롤러의 파워 레벨을 올려 보세요.',
-    max: '파워 11 브롤러를 늘리면 랭크전에도 도움이 돼요.',
-    gadget: '가젯을 더 모으면 전투 선택지가 넓어져요.',
-    star: '스타 파워를 모으면 브롤러가 훨씬 강해져요.',
-    gear: '기어를 장착하면 마지막 한 끗을 채울 수 있어요.',
-    trophy: '트로피를 올리면 더 높은 단계로 갈 수 있어요.',
-  };
-  const weakest = Object.keys(W).filter((k) => k !== 'gear').sort((a, b) => parts[a] - parts[b])[0];
-  return { score, tier, parts, total, br, tip: score >= 85 ? '이미 최상위 단계예요. 지금처럼 유지하세요!' : TIP[weakest] };
+  const weakest = Object.keys(cats).sort((a, b) => cats[a] - cats[b])[0];
+  return { score, tier, cats, d, tip: score >= 85 ? '이미 최상위 단계예요. 지금처럼 유지하세요!' : GROWTH_CAT[weakest][2] };
 }
 function growthHtml(p) {
-  const g = growthOf(p);
-  const [_, label, desc, colors] = g.tier;
+  const g = growthOf(p), d = g.d;
+  const [, label, desc, colors] = g.tier;
   const grad = `linear-gradient(90deg, ${colors.join(', ')})`;
-  const br = g.br, sum = (f) => br.reduce((s, b) => s + f(b), 0);
-  const stat = (l, v, ratio) => `<div class="mg-stat"><div class="l">${l}</div><div class="v">${v}</div><div class="p"><div style="width:${Math.round(ratio * 100)}%"></div></div></div>`;
+  const lines = {
+    collect: [`브롤러 <b>${d.owned}/${d.total}</b>`, `가젯 ${num(d.gadgets)} · 스타 파워 ${num(d.stars)} · 하이퍼차지 ${num(d.hypers)}`],
+    spec: [`파워 11 <b>${d.p11}개</b> · 평균 파워 ${d.avgPower.toFixed(1)}`, `기어 ${num(d.gears)} · 버피 ${num(d.buffies)}`],
+    push: [`${trIco}<b>${num(d.trophies)}</b> · 최고 ${num(d.highest)}`, `브롤러 평균 ${num(d.avgTrophies)} · 최고 연승 ${d.maxStreak}`],
+    prestige: [`총 프레스티지 <b>${num(d.prestige)}</b>`, d.presBy.length ? d.presBy.map(([lv, n]) => `${lv}단계 ${n}명`).join(' · ') : '아직 프레스티지가 없어요'],
+  };
+  const cat = (k) => {
+    const [name, color] = GROWTH_CAT[k];
+    return `<div class="gc-cat" style="--cc:${color}">
+      <div class="gc-head"><span>${name}</span><b>${g.cats[k]}<small>점</small></b></div>
+      <div class="gc-bar"><div style="width:${g.cats[k]}%"></div></div>
+      <div class="gc-line">${lines[k][0]}</div><div class="gc-sub">${lines[k][1]}</div>
+    </div>`;
+  };
   return `<div class="shadcn-card growth-card" style="--gg:${grad}; --gc:${colors[0]}66">
     <div class="growth-top">
       <div><div class="growth-badge">계정 성장도</div><div class="growth-label">${label}</div></div>
@@ -807,14 +883,7 @@ function growthHtml(p) {
     <div class="growth-bar"><div style="width:${g.score}%"></div></div>
     <div class="growth-steps">${GROWTH.slice().reverse().map((x) => `<span class="${x === g.tier ? 'on' : ''}">${x[1].replace(' 계정', '')}</span>`).join('')}</div>
     <div class="growth-comment">${desc} <span style="color:var(--muted-foreground)">${g.tip}</span></div>
-    <div class="mg-card">
-      ${stat('브롤러 수집', `${br.length}/${g.total}`, g.parts.collect)}
-      ${stat('평균 파워', br.length ? (sum((b) => b.power) / br.length).toFixed(1) : '-', g.parts.power)}
-      ${stat('파워 11', `${br.filter((b) => b.power >= 11).length}개`, g.parts.max)}
-      ${stat('가젯', `${sum((b) => (b.gadgets || []).length)}개`, g.parts.gadget)}
-      ${stat('스타 파워', `${sum((b) => (b.starPowers || []).length)}개`, g.parts.star)}
-      ${stat('기어', `${sum((b) => (b.gears || []).length)}개`, g.parts.gear)}
-    </div>
+    <div class="gc-grid">${['collect', 'spec', 'push', 'prestige'].map(cat).join('')}</div>
   </div>`;
 }
 function setFilter(f) { current.filter = f; current.shown = 10; renderPlayer(); }
@@ -1134,6 +1203,7 @@ loadDexData().catch(() => {});
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('p/')) openPlayer(h.slice(2));
   else if (h.startsWith('c/')) openClub(h.slice(2));
+  else if (h.startsWith('n/')) { document.getElementById('search-input').value = h.slice(2); searchName(h.slice(2)); }
   else if (['h2h', 'rotation', 'ranking', 'club', 'brawlers'].includes(h)) switchTab(h, false);
 })();
 </script>

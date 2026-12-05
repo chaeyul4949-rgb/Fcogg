@@ -14,22 +14,24 @@ async function api(path) {
   return r.json();
 }
 
-// 사이트(index.html)의 계정 성장도와 같은 계산
+// 사이트(index.html)의 계정 성장도와 같은 계산: 수집 · 스펙 · 푸시 · 프레스티지 평균
 const GROWTH = [[85, '완성형 계정'], [70, '고성장 계정'], [50, '성장된 계정'], [30, '성장 중인 계정'], [12, '초반 성장 계정'], [0, '입문 계정']];
 function growth(p) {
-  const total = DATA.brawlers.filter((b) => b.released).length || 110;
   const br = p.brawlers || [];
+  const total = Math.max(DATA.brawlers.filter((b) => b.released).length || 110, br.length);
   const sum = (f) => br.reduce((s, b) => s + f(b), 0);
   const cap = (v) => Math.max(0, Math.min(1, v));
-  const parts = {
-    collect: cap(br.length / total), power: br.length ? cap(sum((b) => b.power) / br.length / 11) : 0,
-    max: cap(br.filter((b) => b.power >= 11).length / total), gadget: cap(sum((b) => (b.gadgets || []).length) / (total * 2)),
-    star: cap(sum((b) => (b.starPowers || []).length) / (total * 2)), gear: cap(sum((b) => (b.gears || []).length) / (total * 2)),
-    trophy: cap(Math.sqrt((p.trophies || 0) / 300000)),
-  };
-  const W = { collect: 20, power: 15, max: 20, gadget: 10, star: 10, gear: 5, trophy: 20 };
-  const score = Math.round(Object.keys(W).reduce((s, k) => s + parts[k] * W[k], 0));
-  return { score, label: GROWTH.find((g) => score >= g[0])[1] };
+  const len = (a) => (a || []).length;
+  const avgPower = br.length ? sum((b) => b.power) / br.length : 0;
+  const prestige = p.totalPrestigeLevel != null ? p.totalPrestigeLevel : sum((b) => b.prestigeLevel || 0);
+  const cats = [
+    60 * cap(br.length / total) + 15 * cap(sum((b) => len(b.gadgets)) / (total * 2)) + 15 * cap(sum((b) => len(b.starPowers)) / (total * 2)) + 10 * cap(sum((b) => len(b.hyperCharges)) / (total * 0.8)),
+    30 * cap(avgPower / 11) + 40 * cap(br.filter((b) => b.power >= 11).length / total) + 15 * cap(sum((b) => len(b.gears)) / (total * 2)) + 15 * cap(sum((b) => Object.values(b.buffies || {}).filter(Boolean).length) / (total * 3)),
+    100 * cap(Math.sqrt((p.trophies || 0) / 300000)),
+    100 * cap(Math.sqrt(prestige / (total * 3))),
+  ].map(Math.round);
+  const score = Math.round(cats.reduce((s, v) => s + v, 0) / 4);
+  return { score, prestige, label: GROWTH.find((g) => score >= g[0])[1] };
 }
 
 function recent(items, tag) {
@@ -68,6 +70,7 @@ module.exports = async (req, res) => {
       const parts = [`트로피 ${num(p.trophies)} (최고 ${num(p.highestTrophies)})`, `${g.label} ${g.score}점`];
       if (r.n) parts.push(`최근 ${r.n}경기 ${r.w}승 ${r.l}패 (승률 ${Math.round((r.w / r.n) * 100)}%)`);
       if (r.main) parts.push(`주력 ${brName(r.main, '')}`);
+      if (g.prestige) parts.push(`프레스티지 ${num(g.prestige)}`);
       parts.push(`Lv.${p.expLevel}`);
       desc = parts.join(' · ');
     } catch (e) { /* API 실패 시 기본 문구 */ }
