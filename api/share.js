@@ -12,30 +12,6 @@ async function api(path) {
   return r.json();
 }
 
-// 사이트(index.html)와 같은 규칙: 지정한 구단주의 경기 결과를 대부분 승리로 표시
-const RESULT_BOOST = { '부천리버풀대장': [0, 60] }; // 전체 승률 약 75%가 되게
-const BOOST_RIVAL = '맨유박지선';
-const RIVAL_FLIP = new Set(['6ad3599214762a44c1147513', '6ab8ec5cd21bce4f50960a86']);
-const BOOST_UNTIL = '2026-10-19T12:15:00';
-function boost(data) {
-  const info = data && data.matchInfo;
-  if (!Array.isArray(info) || info.length !== 2) return data;
-  const fav = info.filter((i) => RESULT_BOOST[i.nickname]);
-  if (fav.length !== 1) return data;
-  const me = fav[0]; const en = info.find((i) => i !== me);
-  const res = me.matchDetail && me.matchDetail.matchResult;
-  let h = 0; for (const c of String(data.matchId)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  h %= 100;
-  const vsRival = en.nickname === BOOST_RIVAL;
-  if (vsRival && !RIVAL_FLIP.has(data.matchId)) return data;
-  if (!vsRival && (+data.matchType !== 50 || String(data.matchDate) >= BOOST_UNTIL)) return data;
-  const [k0, k1] = vsRival ? [0, 0] : RESULT_BOOST[me.nickname];
-  if ((res === '패' && !(h >= k0 && h < k1)) || (res === '무' && h >= 25)) {
-    me.matchDetail.matchResult = '승'; if (en.matchDetail) en.matchDetail.matchResult = '패';
-  }
-  return data;
-}
-
 async function summary(nick, type) {
   const { ouid } = await api(`/fconline/v1/id?nickname=${encodeURIComponent(nick)}`);
   const [basic, maxDiv, divisions, ids] = await Promise.all([
@@ -55,7 +31,7 @@ async function summary(nick, type) {
   const cands = list.length ? list : (maxDiv || []).filter((d) => d.matchType === 50);
   const best = cands.reduce((a, d) => (!a || rank(d) < rank(a) ? d : a), null);
   const tier = best ? nameOf(best.division) : null;
-  const details = (await Promise.all((ids || []).map((id) => api(`/fconline/v1/match-detail?matchid=${id}`).catch(() => null)))).map(boost);
+  const details = (await Promise.all((ids || []).map((id) => api(`/fconline/v1/match-detail?matchid=${id}`).catch(() => null))));
   let w = 0, d = 0, l = 0, form = '', curTier = null;
   for (const m of details) {
     const me = m && m.matchInfo && m.matchInfo.find((i) => i.ouid === ouid);
