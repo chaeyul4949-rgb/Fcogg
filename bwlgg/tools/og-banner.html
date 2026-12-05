@@ -20,34 +20,30 @@ h1 .sub { color: #86868B; }
 .chips { display: flex; gap: 12px; margin-top: 30px; }
 .chip { height: 50px; padding: 0 24px; border-radius: 99px; display: flex; align-items: center; font-size: 19px; font-weight: 800; background: #fff; border: 1px solid #E5E5EA; }
 .chip.on { background: #1D1D1F; color: #fff; border-color: #1D1D1F; }
-.card { position: absolute; background: #fff; border: 1px solid #ECECF0; border-radius: 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.10); }
-.c1 { left: 660px; top: 58px; width: 440px; padding: 22px 28px; transform: rotate(2.5deg); display: flex; align-items: center; gap: 18px; }
-.c1 .ic { width: 64px; height: 64px; border-radius: 18px; background: #FFF6DB; display: grid; place-items: center; }
-.c1 .ic svg { width: 40px; height: 40px; }
-.c1 .v { font-size: 46px; font-weight: 900; letter-spacing: -1.5px; line-height: 1; margin-top: 4px; }
-.c1 .s { margin-left: auto; text-align: right; font-size: 16px; font-weight: 700; color: #86868B; line-height: 1.5; }
-.c1 .s b { display: block; font-size: 22px; color: #1D1D1F; }
-.c2 { left: 620px; top: 214px; width: 470px; padding: 26px 30px; }
-.l { font-size: 17px; font-weight: 700; color: #86868B; }
-.row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
-.gname { font-size: 34px; font-weight: 900; color: #5856D6; }
-.gscore { font-size: 40px; font-weight: 900; letter-spacing: -1px; }
-.gscore small { font-size: 20px; color: #86868B; margin-left: 2px; }
-.gbar { height: 14px; border-radius: 99px; background: #EEEEF3; margin-top: 12px; overflow: hidden; }
+.card { position: absolute; background: rgba(255,255,255,0.9); border: 1px solid rgba(255,255,255,0.95); border-radius: 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.10); }
+.c1 { left: 680px; top: 104px; width: 400px; padding: 18px 24px; transform: rotate(3deg); }
+.c2 { left: 640px; top: 236px; width: 440px; padding: 24px 28px; }
+.l { font-size: 16px; font-weight: 700; color: #86868B; }
+.glabel { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 26px; font-weight: 900; color: #5856D6; }
+.glabel b { font-size: 26px; color: #1D1D1F; }
+.gbar { height: 10px; border-radius: 99px; background: #EEEEF3; margin-top: 10px; overflow: hidden; }
 .gbar div { width: 64%; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #5856D6, #2F9BFF); }
-.ticks { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; font-weight: 700; color: #AEAEB2; }
-.ticks .on { color: #5856D6; }
-hr { border: 0; border-top: 1px solid #EEEEF3; margin: 20px 0 16px; }
-.wr { font-size: 46px; font-weight: 900; letter-spacing: -1.5px; color: #34C759; }
-.wr small { font-size: 22px; margin-left: 2px; }
-.wl { font-size: 20px; font-weight: 800; color: #1D1D1F; }
+.tro { display: flex; align-items: center; gap: 10px; }
+.tro svg { width: 30px; height: 30px; }
+.tro .v { font-size: 34px; font-weight: 900; letter-spacing: -1px; }
+.tro .s { margin-left: auto; font-size: 16px; font-weight: 700; color: #86868B; }
+.tro .s b { color: #1D1D1F; }
+hr { border: 0; border-top: 1px solid #EEEEF3; margin: 16px 0 14px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 2px; }
+.wr { font-size: 40px; font-weight: 900; letter-spacing: -1px; color: #34C759; }
+.wr small { font-size: 20px; margin-left: 2px; }
+.wl { font-size: 18px; font-weight: 800; }
 .wl .w { color: #34C759; } .wl .d { color: #FF9500; } .wl .ls { color: #FF3B30; }
-.bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; margin-top: 10px; }
+.bar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; margin-top: 8px; }
 .bar i { display: block; }
-.brs { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
-.br { width: 52px; height: 52px; border-radius: 14px; border: 3px solid; overflow: hidden; background: #fff; }
+.brs { display: flex; gap: 10px; margin-top: 14px; }
+.br { width: 46px; height: 46px; border-radius: 12px; border: 3px solid; overflow: hidden; background: #fff; }
 .br img { width: 100%; height: 100%; display: block; }
-.brs .t { margin-left: auto; font-size: 15px; font-weight: 700; color: #86868B; white-space: nowrap; }
 </style></head>
 <body>
 <div class="bg"></div><div class="grid"></div>
@@ -58,15 +54,12 @@ hr { border: 0; border-top: 1px solid #EEEEF3; margin: 20px 0 16px; }
   <div class="chips"><div class="chip on">전적 검색</div><div class="chip">계정 성장도</div><div class="chip">브롤러 도감</div></div>
 </div>
 <div class="card c1">
-  <div class="ic"><svg viewBox="0 0 24 24" fill="#FFB800"><path d="M6 3h12v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A6 6 0 0 1 7.3 12H7a4 4 0 0 1-4-4V5h3zm0 4H5v1a2 2 0 0 0 1 1.7zm12 0v2.7A2 2 0 0 0 19 8V7z"/></svg></div>
-  <div><div class="l">트로피</div><div class="v">52,480</div></div>
-  <div class="s">최고 기록<b>53,120</b></div>
+  <div class="l">계정 성장도</div>
+  <div class="glabel"><span>성장된 계정</span><b>64점</b></div>
+  <div class="gbar"><div></div></div>
 </div>
 <div class="card c2">
-  <div class="l">계정 성장도</div>
-  <div class="row"><div class="gname">성장된 계정</div><div class="gscore">64<small>/100</small></div></div>
-  <div class="gbar"><div></div></div>
-  <div class="ticks"><span>입문</span><span>성장 중</span><span class="on">성장됨</span><span>고성장</span><span>완성형</span></div>
+  <div class="tro"><svg viewBox="0 0 24 24" fill="#FFB800"><path d="M6 3h12v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A6 6 0 0 1 7.3 12H7a4 4 0 0 1-4-4V5h3zm0 4H5v1a2 2 0 0 0 1 1.7zm12 0v2.7A2 2 0 0 0 19 8V7z"/></svg><div class="v">52,480</div><div class="s">최고 <b>53,120</b></div></div>
   <hr>
   <div class="l">최근 25경기</div>
   <div class="row"><div class="wr">68<small>%</small></div><div class="wl"><span class="w">17승</span> <span class="d">1무</span> <span class="ls">7패</span></div></div>
@@ -76,7 +69,6 @@ hr { border: 0; border-top: 1px solid #EEEEF3; margin: 20px 0 16px; }
     <div class="br" style="border-color:#fe5e72"><img src="/img/brawlers/16000110.webp" alt=""></div>
     <div class="br" style="border-color:#d850ff"><img src="/img/brawlers/16000037.webp" alt=""></div>
     <div class="br" style="border-color:#68fd58"><img src="/img/brawlers/16000000.webp" alt=""></div>
-    <div class="t">많이 쓴 브롤러</div>
   </div>
 </div>
 </body></html>
