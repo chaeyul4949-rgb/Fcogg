@@ -771,7 +771,7 @@ function growthOf(p) {
     gadget: cap(sum((b) => (b.gadgets || []).length) / (total * 2)),
     star: cap(sum((b) => (b.starPowers || []).length) / (total * 2)),
     gear: cap(sum((b) => (b.gears || []).length) / (total * 2)),
-    trophy: cap(Math.sqrt((p.trophies || 0) / 120000)),
+    trophy: cap(Math.sqrt((p.trophies || 0) / 300000)),
   };
   const W = { collect: 20, power: 15, max: 20, gadget: 10, star: 10, gear: 5, trophy: 20 };
   const score = Math.round(Object.keys(W).reduce((s, k) => s + parts[k] * W[k], 0));
