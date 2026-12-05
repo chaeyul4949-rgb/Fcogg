@@ -182,6 +182,42 @@
     .acc-item img { width: 44px; height: 44px; flex-shrink: 0; }
     .acc-item b { font-size: 14px; }
     .acc-item span { display: block; font-size: 12.5px; line-height: 1.5; }
+    /* 희귀도별 빛나는 그라데이션 */
+    .b-card.glow { border-color: color-mix(in srgb, var(--rc) 55%, var(--border));
+      background: radial-gradient(120% 75% at 50% 0%, color-mix(in srgb, var(--rc) 42%, transparent), transparent 72%),
+                  linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--rc) 18%, transparent)), var(--card);
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--rc) 28%, transparent), inset 0 1px 0 rgba(255,255,255,0.35); overflow: hidden; }
+    .b-card.glow::after { content: ''; position: absolute; inset: -40% -60%; pointer-events: none;
+      background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.35) 50%, transparent 60%); transform: translateX(-60%); transition: transform 0.7s ease; }
+    .b-card.glow:hover::after { transform: translateX(60%); }
+    .b-card.glow.click:hover { box-shadow: 0 10px 28px color-mix(in srgb, var(--rc) 50%, transparent); border-color: var(--rc); }
+    .b-card.ultra { background: radial-gradient(120% 75% at 50% 0%, rgba(225,251,42,0.5), transparent 70%), linear-gradient(135deg, rgba(255,90,200,0.22), rgba(90,180,255,0.22), rgba(225,251,42,0.22)), var(--card);
+      background-size: 100% 100%, 300% 300%, 100% 100%; animation: ultraShift 6s ease infinite; }
+    @keyframes ultraShift { 0%,100% { background-position: 0 0, 0% 50%, 0 0; } 50% { background-position: 0 0, 100% 50%, 0 0; } }
+    .new-tag { position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 900; color: #fff; background: var(--lose-color); padding: 1px 7px; border-radius: 99px; z-index: 1; }
+    .bd-art { width: 170px; height: 180px; flex-shrink: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(80% 70% at 50% 40%, color-mix(in srgb, var(--rc) 60%, transparent), transparent 75%); }
+    .bd-art .bd-model { width: 160px; height: 170px; }
+    .bd-art .bd-model.portrait { width: 170px; height: auto; max-height: 170px; border-radius: 14px; }
+
+    /* 계정 성장도 */
+    .growth-card { padding: 24px 28px; margin-bottom: 24px; }
+    .growth-top { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .growth-badge { font-size: 13px; font-weight: 800; color: var(--muted-foreground); }
+    .growth-label { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; background: var(--gg); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .growth-score { margin-left: auto; text-align: right; font-size: 34px; font-weight: 900; line-height: 1; }
+    .growth-score small { font-size: 14px; color: var(--muted-foreground); font-weight: 700; }
+    .growth-bar { height: 12px; border-radius: 99px; background: var(--muted); margin: 16px 0 6px; overflow: hidden; border: 1px solid var(--border); }
+    .growth-bar div { height: 100%; border-radius: 99px; background: var(--gg); box-shadow: 0 0 14px var(--gc); }
+    .growth-steps { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted-foreground); }
+    .growth-steps span.on { color: var(--foreground); font-weight: 900; }
+    .growth-comment { font-size: 14px; font-weight: 600; margin-top: 14px; line-height: 1.6; }
+    .mg-card { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 16px; }
+    .mg-stat { background: var(--background); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; }
+    .mg-stat .l { font-size: 11px; font-weight: 700; color: var(--muted-foreground); }
+    .mg-stat .v { font-size: 15px; font-weight: 900; }
+    .mg-stat .p { height: 4px; border-radius: 99px; background: var(--muted); margin-top: 6px; overflow: hidden; }
+    .mg-stat .p div { height: 100%; background: var(--foreground); border-radius: 99px; }
     .b-card.click:hover { border-color: var(--muted-foreground); transform: translateY(-2px); }
 
     .btn-load-more { width: 100%; height: 48px; background: transparent; border: 1px dashed var(--border); color: var(--muted-foreground); font-size: 14px; font-weight: 700; border-radius: 12px; margin-top: 14px; cursor: pointer; }
@@ -388,7 +424,7 @@
       <p class="page-desc">전체 브롤러의 가젯과 스타 파워를 확인하세요. 브롤러를 누르면 상세 정보와 한국 랭킹이 나와요.</p>
     </div>
     <div class="dex-tools">
-      <input class="dex-search" id="dex-search" placeholder="브롤러 이름 검색" oninput="renderDex()">
+      <input class="dex-search" id="dex-search" placeholder="브롤러 이름 검색 (한글·영어)" oninput="renderDex()">
       <div class="chip-row" id="dex-rarity"></div>
       <div class="chip-row" id="dex-class"></div>
     </div>
@@ -453,6 +489,10 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const num = (n) => (n == null ? '-' : Number(n).toLocaleString('ko-KR'));
 const title = (s) => String(s || '').toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase());
 const bName = (b) => { const x = b && brawlerList.find((y) => y.id === b.id); return x ? x.name : title(b && b.name); };
+// 가젯·스타파워·맵 이름 한국어 (사이트 데이터 기준)
+let itemNames = {}, mapNames = {};
+const iName = (x) => itemNames[x.id] || title(x.name);
+const mName = (m) => (m && mapNames[m]) || m || '-';
 const modeInfo = (m) => MODES[m] || [m ? m.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()) : '알 수 없음', '#8E8E93'];
 const modeChip = (m) => { const [n, c] = modeInfo(m); return `<span class="mode-chip" style="background:${c}">${esc(n)}</span>`; };
 const trIco = '<svg class="tri" viewBox="0 0 24 24" width="13" height="13" fill="#FFB800" aria-hidden="true"><path d="M6 3h12v2h3v3a4 4 0 0 1-4 4h-.3A6 6 0 0 1 13 15.9V18h3v3H8v-3h3v-2.1A6 6 0 0 1 7.3 12H7a4 4 0 0 1-4-4V5h3zm0 4H5v1a2 2 0 0 0 1 1.7zm12 0v2.7A2 2 0 0 0 19 8V7z"/></svg>';
@@ -574,6 +614,7 @@ async function openPlayer(tag) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   try {
     const [player, log] = await Promise.all([bs(`/players/${enc(tag)}`), bs(`/players/${enc(tag)}/battlelog`).catch(() => ({ items: [] }))]);
+    await loadDexData().catch(() => {});
     current = { player, battles: log.items || [], filter: 'all', shown: 10, brShown: 18 };
     addRecent(cleanTag(player.tag), player.name);
     renderPlayer();
@@ -661,6 +702,7 @@ function renderPlayer() {
       </div>
     </div>
 
+    ${growthHtml(p)}
     <div class="section-head" style="margin-top:0"><h3>최근 경기 분석</h3><div class="chip-row">${filterChips}</div></div>
     <div class="dashboard-grid">
       <div class="shadcn-card dash-card">
@@ -695,6 +737,68 @@ function renderPlayer() {
   `;
   renderMatches(list);
   renderBrawlerGrid(brawlers);
+}
+// 계정 성장도: 브롤러 수집, 파워, 파워 11, 가젯·스타파워·기어 보유, 트로피를 합쳐 100점으로 본다
+const GROWTH = [
+  [85, '완성형 계정', '거의 모든 브롤러를 키운 최상위 계정이에요.', ['#FFD43B', '#FF6B6B', '#C850FF']],
+  [70, '고성장 계정', '대부분의 브롤러가 강하게 성장한 계정이에요.', ['#FF8A00', '#FF3B6B']],
+  [50, '성장된 계정', '주력 브롤러가 탄탄하게 갖춰진 계정이에요.', ['#5856D6', '#2F9BFF']],
+  [30, '성장 중인 계정', '한창 키우고 있는 계정이에요. 꾸준히 성장하고 있어요.', ['#34C759', '#00C2A8']],
+  [12, '초반 성장 계정', '이제 막 브롤러를 모으고 키우기 시작한 계정이에요.', ['#5AB3FF', '#7FD3FF']],
+  [0, '입문 계정', '브롤스타즈를 막 시작한 계정이에요.', ['#A0A0A8', '#C8C8D0']],
+];
+function growthOf(p) {
+  const total = brawlerList.filter((b) => b.released).length || 110;
+  const br = p.brawlers || [];
+  const sum = (f) => br.reduce((s, b) => s + f(b), 0);
+  const cap = (v) => Math.max(0, Math.min(1, v));
+  const parts = {
+    collect: cap(br.length / total),
+    power: br.length ? cap(sum((b) => b.power) / br.length / 11) : 0,
+    max: cap(br.filter((b) => b.power >= 11).length / total),
+    gadget: cap(sum((b) => (b.gadgets || []).length) / (total * 2)),
+    star: cap(sum((b) => (b.starPowers || []).length) / (total * 2)),
+    gear: cap(sum((b) => (b.gears || []).length) / (total * 2)),
+    trophy: cap(Math.sqrt((p.trophies || 0) / 120000)),
+  };
+  const W = { collect: 20, power: 15, max: 20, gadget: 10, star: 10, gear: 5, trophy: 20 };
+  const score = Math.round(Object.keys(W).reduce((s, k) => s + parts[k] * W[k], 0));
+  const tier = GROWTH.find((g) => score >= g[0]);
+  const TIP = {
+    collect: '아직 없는 브롤러를 모으면 성장도가 크게 올라가요.',
+    power: '보유 브롤러의 파워 레벨을 올려 보세요.',
+    max: '파워 11 브롤러를 늘리면 랭크전에도 도움이 돼요.',
+    gadget: '가젯을 더 모으면 전투 선택지가 넓어져요.',
+    star: '스타 파워를 모으면 브롤러가 훨씬 강해져요.',
+    gear: '기어를 장착하면 마지막 한 끗을 채울 수 있어요.',
+    trophy: '트로피를 올리면 더 높은 단계로 갈 수 있어요.',
+  };
+  const weakest = Object.keys(W).filter((k) => k !== 'gear').sort((a, b) => parts[a] - parts[b])[0];
+  return { score, tier, parts, total, br, tip: score >= 85 ? '이미 최상위 단계예요. 지금처럼 유지하세요!' : TIP[weakest] };
+}
+function growthHtml(p) {
+  const g = growthOf(p);
+  const [_, label, desc, colors] = g.tier;
+  const grad = `linear-gradient(90deg, ${colors.join(', ')})`;
+  const br = g.br, sum = (f) => br.reduce((s, b) => s + f(b), 0);
+  const stat = (l, v, ratio) => `<div class="mg-stat"><div class="l">${l}</div><div class="v">${v}</div><div class="p"><div style="width:${Math.round(ratio * 100)}%"></div></div></div>`;
+  return `<div class="shadcn-card growth-card" style="--gg:${grad}; --gc:${colors[0]}66">
+    <div class="growth-top">
+      <div><div class="growth-badge">계정 성장도</div><div class="growth-label">${label}</div></div>
+      <div class="growth-score">${g.score}<small> / 100</small></div>
+    </div>
+    <div class="growth-bar"><div style="width:${g.score}%"></div></div>
+    <div class="growth-steps">${GROWTH.slice().reverse().map((x) => `<span class="${x === g.tier ? 'on' : ''}">${x[1].replace(' 계정', '')}</span>`).join('')}</div>
+    <div class="growth-comment">${desc} <span style="color:var(--muted-foreground)">${g.tip}</span></div>
+    <div class="mg-card">
+      ${stat('브롤러 수집', `${br.length}/${g.total}`, g.parts.collect)}
+      ${stat('평균 파워', br.length ? (sum((b) => b.power) / br.length).toFixed(1) : '-', g.parts.power)}
+      ${stat('파워 11', `${br.filter((b) => b.power >= 11).length}개`, g.parts.max)}
+      ${stat('가젯', `${sum((b) => (b.gadgets || []).length)}개`, g.parts.gadget)}
+      ${stat('스타 파워', `${sum((b) => (b.starPowers || []).length)}개`, g.parts.star)}
+      ${stat('기어', `${sum((b) => (b.gears || []).length)}개`, g.parts.gear)}
+    </div>
+  </div>`;
 }
 function setFilter(f) { current.filter = f; current.shown = 10; renderPlayer(); }
 
@@ -732,7 +836,7 @@ function renderMatches(list) {
             ${x.brawler ? `<img class="mb" src="${IMG.brawler(x.brawler.id)}" alt="" onerror="imgErr(this)">` : ''}
             <div style="min-width:0">
               <div>${modeChip(x.mode)} ${x.star ? '<span class="star" style="font-size:12px">★ 스타 플레이어</span>' : ''}</div>
-              <div class="match-map">${esc(x.map || '-')}</div>
+              <div class="match-map">${esc(mName(x.map))}</div>
               <div class="match-br">${x.brawler ? esc(bName(x.brawler)) + ' · 파워 ' + (x.brawler.power ?? '-') : ''}</div>
             </div>
           </div>
@@ -749,7 +853,7 @@ function renderMatches(list) {
 function renderBrawlerGrid(brawlers) {
   const box = document.getElementById('br-grid');
   box.innerHTML = brawlers.slice(0, current.brShown).map((b) => `
-    <div class="b-card click" onclick="openBrawler(${b.id})">
+    <div class="b-card click glow ${rarityOf(b.id) === 'Ultra Legendary' ? 'ultra' : ''}" style="--rc:${colorOf(b.id)}" onclick="openBrawler(${b.id})">
       <span class="pw ${b.power >= 11 ? 'max' : ''}">P${b.power}</span>
       ${b.rank ? `<span class="rk">R${b.rank}</span>` : ''}
       <img src="${IMG.brawler(b.id)}" alt="" loading="lazy" onerror="imgErr(this)">
@@ -763,8 +867,10 @@ function renderBrawlerGrid(brawlers) {
     box.insertAdjacentHTML('afterend', `<button class="btn-load-more" id="br-more" onclick="current.brShown = 999; renderBrawlerGrid(sortedBrawlers())">브롤러 전체 보기 (${brawlers.length - current.brShown}개 더)</button>`);
   }
 }
+const rarityOf = (id) => (brawlerList.find((x) => x.id === id) || {}).rarity;
+const colorOf = (id) => (brawlerList.find((x) => x.id === id) || {}).color || 'var(--border)';
 function ownedIcons(b) {
-  const one = (kind, x) => `<img class="own ${kind}" src="${IMG[kind](x.id)}" title="${esc(title(x.name))}" alt="" loading="lazy" onerror="imgErr(this)">`;
+  const one = (kind, x) => `<img class="own ${kind}" src="${IMG[kind](x.id)}" title="${esc(iName(x))}" alt="" loading="lazy" onerror="imgErr(this)">`;
   const html = (b.gadgets || []).map((x) => one('gadget', x)).join('') + (b.starPowers || []).map((x) => one('starPower', x)).join('') + (b.gears || []).map((x) => one('gear', x)).join('');
   return html ? `<div class="owns">${html}</div>` : '';
 }
@@ -844,13 +950,14 @@ async function loadRotation() {
   const box = document.getElementById('rotation-result');
   box.innerHTML = loadingHtml();
   try {
+    await loadDexData().catch(() => {});
     const list = await bs('/events/rotation');
     box.innerHTML = `<div class="rot-grid">${list.map((r) => {
       const [n, c] = modeInfo(r.event.mode);
       return `<div class="shadcn-card rot-card">
         <div class="rot-head" style="background:${c}">${esc(n)}<small>${left(parseTime(r.endTime))}</small></div>
         <div class="rot-map"><img src="${IMG.map(r.event.id)}" alt="" loading="lazy" onerror="imgErr(this)"></div>
-        <div class="rot-foot">${esc(r.event.map || '-')}${r.event.modifiers && r.event.modifiers.length ? `<small>변형: ${esc(r.event.modifiers.join(', '))}</small>` : ''}</div>
+        <div class="rot-foot">${esc(mName(r.event.map))}${r.event.modifiers && r.event.modifiers.length ? `<small>변형: ${esc(r.event.modifiers.join(', '))}</small>` : ''}</div>
       </div>`;
     }).join('')}</div>`;
   } catch (e) { loaded.rotation = false; box.innerHTML = errorHtml(e); }
@@ -920,13 +1027,18 @@ async function openClub(tag) {
 
 // ===================== 브롤러 도감 =====================
 // 사이트에 들어 있는 최신 브롤러 데이터(/data/brawlers.json, 가젯·스타파워 설명 포함)를 쓴다
-const RARITY = { Common: '기본', Rare: '희귀', 'Super Rare': '초희귀', Epic: '영웅', Mythic: '신화', Legendary: '전설', 'Ultra Legendary': '초전설' };
+const RARITY = { Common: '기본', Rare: '희귀', 'Super Rare': '초희귀', Epic: '영웅', Mythic: '신화', Legendary: '전설', 'Ultra Legendary': '울트라 전설' };
 const RARITY_ORDER = ['Common', 'Rare', 'Super Rare', 'Epic', 'Mythic', 'Legendary', 'Ultra Legendary'];
-const CLASS = { 'Damage Dealer': '대미지 딜러', Tank: '탱커', Marksman: '저격수', Artillery: '투척', Assassin: '암살자', Support: '서포터', Controller: '컨트롤러' };
+const CLASS = { 'Damage Dealer': '대미지 딜러', Tank: '탱커', Marksman: '저격수', Artillery: '투척수', Assassin: '어쌔신', Support: '서포터', Controller: '컨트롤러' };
+const NEWEST_ID = 16000111; // 업데이트 70 신규
 let brawlerList = [], dexState = { rarity: 'all', cls: 'all' };
 let dexPromise = null;
 function loadDexData() {
-  if (!dexPromise) dexPromise = fetch('/data/brawlers.json').then((r) => r.json()).then((d) => (brawlerList = d.brawlers));
+  if (!dexPromise) dexPromise = fetch('/data/brawlers.json').then((r) => r.json()).then((d) => {
+    brawlerList = d.brawlers; mapNames = d.maps || {};
+    brawlerList.forEach((b) => b.gadgets.concat(b.starPowers).forEach((g) => (itemNames[g.id] = g.name)));
+    return brawlerList;
+  });
   return dexPromise;
 }
 async function loadBrawlers() {
@@ -945,14 +1057,14 @@ async function loadBrawlers() {
 }
 function renderDex() {
   const q = document.getElementById('dex-search').value.trim().toLowerCase();
-  const list = brawlerList.filter((b) => (dexState.rarity === 'all' || b.rarity === dexState.rarity) && (dexState.cls === 'all' || b.class === dexState.cls) && (!q || b.name.toLowerCase().includes(q)));
+  const list = brawlerList.filter((b) => (dexState.rarity === 'all' || b.rarity === dexState.rarity) && (dexState.cls === 'all' || b.class === dexState.cls) && (!q || b.name.toLowerCase().includes(q) || (b.en || '').toLowerCase().includes(q)));
   document.getElementById('brawlers-result').innerHTML = `<div class="dex-count">${list.length}명의 브롤러</div><div class="brawler-grid">${list.map((b) => `
-      <div class="b-card click" onclick="openBrawler(${b.id})">
+      <div class="b-card click glow ${b.rarity === 'Ultra Legendary' ? 'ultra' : ''}" style="--rc:${b.color}" onclick="openBrawler(${b.id})">
+        ${b.upcoming ? '<span class="new-tag">출시 예정</span>' : b.id >= NEWEST_ID ? '<span class="new-tag">NEW</span>' : ''}
         <img src="${IMG.brawler(b.id)}" alt="" loading="lazy" onerror="imgErr(this)">
         <div class="bn">${esc(b.name)}</div>
-        <div class="bt">${esc(RARITY[b.rarity] || b.rarity)} · ${esc(CLASS[b.class] || b.class)}</div>
+        <div class="bt">${esc(RARITY[b.rarity] || b.rarity)} · ${esc(b.classKo || CLASS[b.class] || b.class)}</div>
         <div class="owns">${b.gadgets.map((g) => `<img class="own" src="${IMG.gadget(g.id)}" alt="" loading="lazy" onerror="imgErr(this)">`).join('')}${b.starPowers.map((g) => `<img class="own" src="${IMG.starPower(g.id)}" alt="" loading="lazy" onerror="imgErr(this)">`).join('')}</div>
-        <div class="rb" style="background:${b.color}"></div>
       </div>`).join('')}</div>`;
 }
 async function openBrawler(id) {
@@ -963,10 +1075,10 @@ async function openBrawler(id) {
   const acc = (kind, list) => list.map((g) => `<div class="acc-item"><img src="${IMG[kind](g.id)}" alt="" onerror="imgErr(this)"><div><b>${esc(g.name)}</b><span>${esc(g.desc)}</span></div></div>`).join('') || '<div class="match-sub">없음</div>';
   const head = `<button class="modal-close-btn" onclick="closeModal('info-modal')">✕</button>
     <div class="bd-top">
-      <img class="bd-model ${b.model ? '' : 'icon'}" src="${b.model ? IMG.model(b.id) : IMG.brawler(b.id)}" alt="" onerror="imgErr(this)">
+      <div class="bd-art" style="--rc:${b.color}"><img class="bd-model ${b.model ? b.model : 'icon'}" src="${b.model ? IMG.model(b.id) : IMG.brawler(b.id)}" alt="" onerror="imgErr(this)"></div>
       <div>
-        <div class="bd-name">${esc(b.name)}</div>
-        <div class="bd-tags"><span class="bd-tag" style="background:${b.color}; color:#1D1D1F">${esc(RARITY[b.rarity] || b.rarity)}</span><span class="bd-tag">${esc(CLASS[b.class] || b.class)}</span>${b.released ? '' : '<span class="bd-tag">출시 예정</span>'}</div>
+        <div class="bd-name">${esc(b.name)} <small style="font-size:14px;color:var(--muted-foreground);font-weight:700">${esc(b.en || '')}</small></div>
+        <div class="bd-tags"><span class="bd-tag" style="background:${b.color}; color:#1D1D1F">${esc(RARITY[b.rarity] || b.rarity)}</span><span class="bd-tag">${esc(b.classKo || CLASS[b.class] || b.class)}</span>${b.upcoming ? '<span class="bd-tag">출시 예정</span>' : b.released ? '' : '<span class="bd-tag">기간 한정</span>'}</div>
         <div class="bd-desc">${esc(b.desc)}</div>
       </div>
     </div>
