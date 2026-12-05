@@ -27,3 +27,17 @@ FCO.GG와 같은 디자인으로 만든 브롤스타즈 전적 사이트입니�
 - 새 브롤러가 나오면 `python3 tools/update-assets.py` 를 실행해 데이터(`data/brawlers.json`)와 이미지를 갱신하세요.
 - BrawlAPI에 아직 없는 최신 브롤러는 `data/extra-brawlers.json` 에 직접 적습니다 (지금: 선더 프로그, 레이, 루비).
 - API 키는 코드에 넣지 마세요 (환경변수로만).
+
+## 닉네임 검색 목록 갱신
+
+브롤스타즈 공식 API에는 닉네임 검색이 없어서, 찾을 수 있는 플레이어를 미리 모아 `data/names/`에 저장한다.
+
+- 수집 범위: 약 250개 나라의 트로피 랭킹 상위 플레이어, 나라별 상위 클럽의 모든 멤버, 그리고 그중 무작위 플레이어들의 최근 경기 기록에 나온 플레이어
+- 갱신 방법 (bwlgg 폴더에서, API 키 불필요, 사이트의 /api/bs를 거침):
+
+```bash
+WORK=/tmp/bwl-crawl BATTLELOGS=65000 node tools/crawl-names.js
+```
+
+- `BATTLELOGS` 값을 키우면 더 많은 플레이어가 모이지만 용량도 커진다. (약 485만 명 ≈ 69MB)
+- Vercel 무료 플랜은 배포마다 저장 용량을 쓰므로 목록은 자주 바꾸지 않는 것이 좋다.
