@@ -26,7 +26,16 @@ module.exports = async (req, res) => {
   const url = BASE + p + (p.startsWith('/rankings/') ? '?limit=200' : '');
   try {
     const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.BS_API_KEY}`, Accept: 'application/json' } });
-    const body = await r.text();
+    let body = await r.text();
+    // 닉네임 목록 수집용(tools/crawl-names.js): 경기 기록에서 플레이어 태그·이름만 돌려줘 전송량을 줄인다
+    if (r.ok && req.query.names === '1' && p.endsWith('/battlelog')) {
+      const seen = {};
+      (JSON.parse(body).items || []).forEach((it) => {
+        const bt = it.battle || {};
+        (bt.teams || (bt.players ? [bt.players] : [])).forEach((t) => t.forEach((x) => { if (x.tag && x.name) seen[x.tag] = x.name; }));
+      });
+      body = JSON.stringify({ players: Object.entries(seen) });
+    }
     res.setHeader('Cache-Control', r.ok ? `public, s-maxage=${route[1]}, stale-while-revalidate=${route[1] * 5}` : 'public, s-maxage=30');
     return res.status(r.status).send(body);
   } catch (e) {

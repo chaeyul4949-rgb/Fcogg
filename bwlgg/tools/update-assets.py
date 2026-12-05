@@ -17,7 +17,8 @@ API = 'https://api.brawlapi.com'
 SOURCES = {'brawlers.json': '/v1/brawlers', 'cards.json': '/game/csv_logic/cards', 'kr.json': '/game/localization/kr',
            'texts.json': '/game/localization/texts', 'maps.json': '/v1/maps',
            'characters.json': '/game/csv_logic/characters'}
-DIRS = ['brawlers/borders', 'brawlers/model', 'brawlers/portraits', 'gadgets/regular', 'star-powers/regular', 'gears/regular']
+DIRS = ['brawlers/borders', 'brawlers/model', 'brawlers/portraits', 'gadgets/regular', 'star-powers/regular', 'gears/regular',
+        'prestiges/tiered', 'prestiges/brawlers']
 CLASS_TID = {'Damage Dealer': 'DAMAGE_DEALER', 'Tank': 'TANK', 'Marksman': 'MARKSMAN', 'Artillery': 'ARTILLERY',
              'Assassin': 'ASSASSIN', 'Support': 'SUPPORT', 'Controller': 'CONTROLLER'}
 RARITY_COLOR = {'Common': '#b9eaff', 'Rare': '#68fd58', 'Super Rare': '#5ab3ff', 'Epic': '#d850ff',
@@ -116,7 +117,7 @@ def main():
         tmp = tempfile.mkdtemp()
         subprocess.run(['git', 'clone', '-q', '--depth', '1', '--filter=blob:none', '--sparse', 'https://github.com/Brawlify/CDN', tmp], check=True)
         subprocess.run(['git', '-C', tmp, 'sparse-checkout', 'set', '--no-cone', *DIRS], check=True)
-    for d in ['img/brawlers', 'img/models', 'img/gadgets', 'img/starpowers', 'img/gears', 'data']:
+    for d in ['img/brawlers', 'img/models', 'img/gadgets', 'img/starpowers', 'img/gears', 'img/prestige/brawlers', 'data']:
         os.makedirs(os.path.join(ROOT, d), exist_ok=True)
     png = lambda d, x: os.path.join(tmp, d, f'{x}.png')
 
@@ -158,6 +159,14 @@ def main():
             if os.path.exists(png('gadgets/regular', g['id'])): save(png('gadgets/regular', g['id']), f'{ROOT}/img/gadgets/{g["id"]}.webp', 96)
         for g in b['starPowers']:
             if os.path.exists(png('star-powers/regular', g['id'])): save(png('star-powers/regular', g['id']), f'{ROOT}/img/starpowers/{g["id"]}.webp', 96)
+    # 프레스티지 배지: CDN 파일 4·5·6 = 프레스티지 1·2·3
+    def badge(src, dst, size):
+        im = Image.open(src).convert('RGBA'); im = im.crop(im.getbbox()); im.thumbnail((size, size), Image.LANCZOS); im.save(dst, 'WEBP', quality=88)
+    for n, lv in ((4, 1), (5, 2), (6, 3)):
+        if os.path.exists(png('prestiges/tiered', n)): badge(png('prestiges/tiered', n), f'{ROOT}/img/prestige/{lv}.webp', 96)
+        for b in out:
+            src = os.path.join(tmp, 'prestiges/brawlers', str(b['id']), f'{n}.png')
+            if os.path.exists(src): badge(src, f'{ROOT}/img/prestige/brawlers/{b["id"]}-{lv}.webp', 160)
     for f in os.listdir(os.path.join(tmp, 'gears/regular')):
         if f.endswith('.png'): save(os.path.join(tmp, 'gears/regular', f), f'{ROOT}/img/gears/{f[:-4]}.webp', 96)
 

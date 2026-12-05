@@ -192,6 +192,33 @@
     .b-card .bt { font-size: 12px; font-weight: 700; color: var(--muted-foreground); }
     .b-card .pw { position: absolute; top: 8px; left: 8px; font-size: 10.5px; font-weight: 900; background: var(--muted); border-radius: 6px; padding: 1px 6px; }
     .b-card .pw.max { background: var(--accent); color: #fff; }
+    /* 트로피 아이콘: 카드·목록 안의 img 규칙에 영향받지 않게 고정 */
+    img.tri { display: inline-block !important; width: auto !important; height: 13px !important; margin: 0 3px 0 0 !important; padding: 0 !important; vertical-align: -1px; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+    img.tri.lg { height: 18px !important; vertical-align: -3px; margin-right: 4px !important; }
+    .b-card .pb { position: absolute; top: 4px; right: 4px; width: 26px !important; height: auto !important; margin: 0 !important; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
+    .pres-card { padding: 18px 20px; margin-bottom: 28px; }
+    .pres-empty { font-size: 14px; font-weight: 600; color: var(--muted-foreground); text-align: center; padding: 10px; }
+    .pres-sum { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; margin-bottom: 16px; }
+    .pres-total { display: flex; flex-direction: column; justify-content: center; padding: 8px 18px 8px 4px; margin-right: 4px; border-right: 1px solid var(--border); }
+    .pres-total span { font-size: 12px; font-weight: 700; color: var(--muted-foreground); }
+    .pres-total b { font-size: 30px; font-weight: 900; line-height: 1.1; }
+    .pres-lv { display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1px solid var(--border); background: var(--background); cursor: pointer; color: var(--foreground); font-weight: 800; font-size: 13px; }
+    .pres-lv img { width: 34px; height: auto; }
+    .pres-lv b { font-size: 18px; font-weight: 900; }
+    .pres-lv.l1 { --pc: #8A5CFF; } .pres-lv.l2 { --pc: #FF4F86; } .pres-lv.l3 { --pc: #F2C200; }
+    .pres-lv.on, .pres-lv:hover { border-color: var(--pc); box-shadow: 0 0 0 1px var(--pc), 0 0 14px color-mix(in srgb, var(--pc) 45%, transparent); }
+    .pres-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+    .pres-item { text-align: center; cursor: pointer; padding: 6px 2px; border-radius: 12px; transition: transform .15s; }
+    .pres-item:hover { transform: translateY(-2px); background: var(--muted); }
+    .pres-item img { width: 72px; height: 72px; object-fit: contain; display: block; margin: 0 auto 4px; }
+    .pres-item .bn { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pres-item .bt { font-size: 11px; font-weight: 700; color: var(--muted-foreground); }
+    .bd-mine { display: flex; gap: 16px; align-items: center; background: var(--background); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin: 4px 0 18px; }
+    .bd-pres { width: 84px; height: 84px; object-fit: contain; flex-shrink: 0; }
+    .bd-mine-t { font-size: 13px; font-weight: 700; color: var(--muted-foreground); }
+    .bd-mine-v { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .bd-mine-s { font-size: 12.5px; font-weight: 600; color: var(--muted-foreground); margin-top: 4px; }
+    .pres-txt.l1 { color: #8A5CFF; } .pres-txt.l2 { color: #FF4F86; } .pres-txt.l3 { color: #E0A800; }
     .b-card .rk { position: absolute; top: 8px; right: 8px; font-size: 10.5px; font-weight: 800; color: var(--muted-foreground); }
     .b-card.click { cursor: pointer; transition: 0.2s; }
     .owns { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 6px; }
@@ -519,6 +546,8 @@ const IMG = {
   starPower: (id) => `/img/starpowers/${id}.webp`,
   gear: (id) => `/img/gears/${id}.webp`,
   icon: (id) => `${CDN}/profile-icons/regular/${id}.png`,
+  prestige: (lv) => `/img/prestige/${lv}.webp`,
+  prestigeBrawler: (id, lv) => `/img/prestige/brawlers/${id}-${lv}.webp`,
   map: (id) => `${CDN}/maps/regular/${id}.png`,
   badge: (id) => `${CDN}/club-badges/regular/${id}.png`,
 };
@@ -545,8 +574,8 @@ const iName = (x) => itemNames[x.id] || title(x.name);
 const mName = (m) => (m && mapNames[m]) || m || '-';
 const modeInfo = (m) => MODES[m] || [m ? m.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()) : '알 수 없음', '#8E8E93'];
 const modeChip = (m) => { const [n, c] = modeInfo(m); return `<span class="mode-chip" style="background:${c}">${esc(n)}</span>`; };
-const trIco = '<img class="tri" src="/img/ui/trophy.webp" alt="" aria-hidden="true" style="height:13px;width:auto;vertical-align:-1px;margin-right:3px">';
-const trophy = '<img src="/img/ui/trophy.webp" alt="" aria-hidden="true" style="height:18px;width:auto;vertical-align:-3px">';
+const trIco = '<img class="tri" src="/img/ui/trophy.webp" alt="" aria-hidden="true">';
+const trophy = '<img class="tri lg" src="/img/ui/trophy.webp" alt="" aria-hidden="true">';
 const imgFallback = "this.onerror=null;this.style.visibility='hidden'";
 // 사이트에 없는 이미지(새로 나온 브롤러 등)는 Brawlify CDN에서 받아온다
 const CDN_DIR = { brawlers: 'brawlers/borders', models: 'brawlers/borders', gadgets: 'gadgets/regular', starpowers: 'star-powers/regular', gears: 'gears/regular' };
@@ -902,6 +931,8 @@ function renderPlayer() {
       </div>
     </div>
 
+    ${prestigeHtml(p)}
+
     <div class="section-head"><h3>최근 경기</h3><span class="match-sub">공식 API는 최근 25경기까지 제공해요</span></div>
     <div class="match-list-container" id="match-list"></div>
 
@@ -985,6 +1016,28 @@ function growthHtml(p) {
     <div class="gc-grid">${['collect', 'spec', 'push', 'prestige'].map(cat).join('')}</div>
   </div>`;
 }
+// 프레스티지: 브롤러 트로피 1,000마다 1단계 (3단계까지)
+let presFilter = 0;
+function prestigeHtml(p) {
+  presFilter = 0;
+  return `<div class="section-head"><h3>프레스티지</h3><span class="match-sub">브롤러 트로피 1,000마다 1단계</span></div>
+    <div class="shadcn-card pres-card" id="pres-card">${prestigeInner(p)}</div>`;
+}
+function setPresFilter(lv) { presFilter = presFilter === lv ? 0 : lv; document.getElementById('pres-card').innerHTML = prestigeInner(current.player); }
+function prestigeInner(p) {
+  const list = (p.brawlers || []).filter((b) => b.prestigeLevel > 0).sort((a, b) => b.prestigeLevel - a.prestigeLevel || b.trophies - a.trophies);
+  if (!list.length) return '<div class="pres-empty">아직 프레스티지를 달성한 브롤러가 없어요. 브롤러 하나를 1,000트로피까지 올려 보세요!</div>';
+  const total = p.totalPrestigeLevel != null ? p.totalPrestigeLevel : list.reduce((s, b) => s + b.prestigeLevel, 0);
+  const cnt = (lv) => list.filter((b) => b.prestigeLevel === lv).length;
+  const shown = presFilter ? list.filter((b) => b.prestigeLevel === presFilter) : list;
+  return `<div class="pres-sum">
+      <div class="pres-total"><span>총 프레스티지</span><b>${num(total)}</b></div>
+      ${[3, 2, 1].map((lv) => `<button class="pres-lv l${lv} ${presFilter === lv ? 'on' : ''}" onclick="setPresFilter(${lv})"><img src="${IMG.prestige(lv)}" alt=""><span>${lv}단계</span><b>${cnt(lv)}</b></button>`).join('')}
+    </div>
+    <div class="pres-grid">${shown.map((b) => `<div class="pres-item" onclick="openBrawler(${b.id}, true)" title="${esc(bName(b))} · 프레스티지 ${b.prestigeLevel}">
+      <img src="${IMG.prestigeBrawler(b.id, b.prestigeLevel)}" alt="" loading="lazy" onerror="this.onerror=null; this.src=IMG.prestige(${b.prestigeLevel})">
+      <div class="bn">${esc(bName(b))}</div><div class="bt">${trIco}${num(b.trophies)}</div></div>`).join('') || '<div class="pres-empty">이 단계의 브롤러가 없어요.</div>'}</div>`;
+}
 function setFilter(f) { current.filter = f; current.shown = 10; renderPlayer(); }
 
 function playerBtn(p, myTag, star) {
@@ -1038,9 +1091,9 @@ function renderMatches(list) {
 function renderBrawlerGrid(brawlers) {
   const box = document.getElementById('br-grid');
   box.innerHTML = brawlers.slice(0, current.brShown).map((b) => `
-    <div class="b-card click glow ${rarityOf(b.id) === 'Ultra Legendary' ? 'ultra' : ''}" style="--rc:${colorOf(b.id)}" onclick="openBrawler(${b.id})">
+    <div class="b-card click glow ${rarityOf(b.id) === 'Ultra Legendary' ? 'ultra' : ''}" style="--rc:${colorOf(b.id)}" onclick="openBrawler(${b.id}, true)">
       <span class="pw ${b.power >= 11 ? 'max' : ''}">P${b.power}</span>
-      ${b.rank ? `<span class="rk">R${b.rank}</span>` : ''}
+      ${b.prestigeLevel ? `<img class="pb" src="${IMG.prestige(b.prestigeLevel)}" alt="프레스티지 ${b.prestigeLevel}" title="프레스티지 ${b.prestigeLevel}">` : b.rank ? `<span class="rk">R${b.rank}</span>` : ''}
       <img src="${IMG.brawler(b.id)}" alt="" loading="lazy" onerror="imgErr(this)">
       <div class="bn">${esc(bName(b))}</div>
       <div class="bt">${trIco}${num(b.trophies)} <span style="opacity:.7">/ ${num(b.highestTrophies)}</span></div>
@@ -1258,10 +1311,17 @@ function renderDex() {
         <div class="owns">${b.gadgets.map((g) => `<img class="own" src="${IMG.gadget(g.id)}" alt="" loading="lazy" onerror="imgErr(this)">`).join('')}${b.starPowers.map((g) => `<img class="own" src="${IMG.starPower(g.id)}" alt="" loading="lazy" onerror="imgErr(this)">`).join('')}</div>
       </div>`).join('')}</div>`;
 }
-async function openBrawler(id) {
+async function openBrawler(id, mine) {
   await loadDexData().catch(() => {});
   const b = brawlerList.find((x) => x.id === id);
   if (!b) return;
+  const my = mine && current && (current.player.brawlers || []).find((x) => x.id === id);
+  const myHtml = my ? `<div class="bd-mine">
+      ${my.prestigeLevel ? `<img class="bd-pres" src="${IMG.prestigeBrawler(id, my.prestigeLevel)}" alt="" onerror="this.src=IMG.prestige(${my.prestigeLevel})">` : ''}
+      <div><div class="bd-mine-t">${esc(current.player.name)}님의 ${esc(b.name)}</div>
+      <div class="bd-mine-v">${my.prestigeLevel ? `<b class="pres-txt l${my.prestigeLevel}">프레스티지 ${my.prestigeLevel}</b> · ` : ''}${trIco}${num(my.trophies)} <span style="color:var(--muted-foreground)">(최고 ${num(my.highestTrophies)})</span> · 파워 ${my.power}</div>
+      <div class="bd-mine-s">${my.prestigeLevel >= 3 ? '최고 단계 프레스티지를 달성했어요!' : `다음 프레스티지까지 ${num(Math.max(0, ((my.prestigeLevel || 0) + 1) * 1000 - my.trophies))}트로피`}${my.maxWinStreak ? ` · 최고 연승 ${my.maxWinStreak}` : ''}</div></div>
+    </div>` : '';
   const body = document.getElementById('info-body');
   const acc = (kind, list) => list.map((g) => `<div class="acc-item"><img src="${IMG[kind](g.id)}" alt="" onerror="imgErr(this)"><div><b>${esc(g.name)}</b><span>${esc(g.desc)}</span></div></div>`).join('') || '<div class="match-sub">없음</div>';
   const head = `<button class="modal-close-btn" onclick="closeModal('info-modal')">✕</button>
@@ -1273,6 +1333,7 @@ async function openBrawler(id) {
         <div class="bd-desc">${esc(b.desc)}</div>
       </div>
     </div>
+    ${myHtml}
     <div class="card-title">가젯</div><div class="acc-list">${acc('gadget', b.gadgets)}</div>
     <div class="card-title" style="margin-top:16px">스타 파워</div><div class="acc-list">${acc('starPower', b.starPowers)}</div>
     <div class="card-title" style="margin-top:20px">한국 ${esc(b.name)} 랭킹 TOP 10</div>`;
