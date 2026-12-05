@@ -728,7 +728,14 @@ function shardOf(norm) {
 }
 function loadShard(norm) {
   const i = shardOf(norm);
-  if (!shardCache.has(i)) shardCache.set(i, fetch(`/data/names/${i}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []));
+  if (!shardCache.has(i)) shardCache.set(i, fetch(`/data/names/${i}.gz`).then(async (r) => {
+    if (!r.ok) return [];
+    const buf = await r.arrayBuffer();
+    const b = new Uint8Array(buf);
+    // gzip 파일이면 직접 풀고, 서버가 이미 풀어서 줬으면 그대로 읽는다
+    if (b[0] === 0x1f && b[1] === 0x8b) return JSON.parse(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    return JSON.parse(new TextDecoder().decode(b));
+  }).catch(() => []));
   return shardCache.get(i);
 }
 async function findNames(q, limit) {

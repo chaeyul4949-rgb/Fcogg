@@ -136,7 +136,8 @@ async function main() {
   }
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
-  shards.forEach((s, i) => { s.sort((a, b) => (b[2] || 0) - (a[2] || 0)); fs.writeFileSync(path.join(OUT, `${i}.json`), JSON.stringify(s)); });
+  // gzip으로 저장해 배포 용량을 줄인다 (사이트가 받아서 직접 푼다)
+  shards.forEach((s, i) => { s.sort((a, b) => (b[2] || 0) - (a[2] || 0)); fs.writeFileSync(path.join(OUT, `${i}.gz`), require('zlib').gzipSync(JSON.stringify(s), { level: 9 })); });
   fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify({ updated: new Date().toISOString(), players: players.size, clubs: rank.clubs.length, shards: SHARDS }));
   console.log(`완료: 플레이어 ${players.size}명`);
 }
