@@ -182,18 +182,30 @@
     .acc-item img { width: 44px; height: 44px; flex-shrink: 0; }
     .acc-item b { font-size: 14px; }
     .acc-item span { display: block; font-size: 12.5px; line-height: 1.5; }
-    /* 희귀도별 빛나는 그라데이션 */
-    .b-card.glow { border-color: color-mix(in srgb, var(--rc) 55%, var(--border));
-      background: radial-gradient(120% 75% at 50% 0%, color-mix(in srgb, var(--rc) 42%, transparent), transparent 72%),
-                  linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--rc) 18%, transparent)), var(--card);
-      box-shadow: 0 6px 20px color-mix(in srgb, var(--rc) 28%, transparent), inset 0 1px 0 rgba(255,255,255,0.35); overflow: hidden; }
-    .b-card.glow::after { content: ''; position: absolute; inset: -40% -60%; pointer-events: none;
-      background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.35) 50%, transparent 60%); transform: translateX(-60%); transition: transform 0.7s ease; }
-    .b-card.glow:hover::after { transform: translateX(60%); }
-    .b-card.glow.click:hover { box-shadow: 0 10px 28px color-mix(in srgb, var(--rc) 50%, transparent); border-color: var(--rc); }
-    .b-card.ultra { background: radial-gradient(120% 75% at 50% 0%, rgba(225,251,42,0.5), transparent 70%), linear-gradient(135deg, rgba(255,90,200,0.22), rgba(90,180,255,0.22), rgba(225,251,42,0.22)), var(--card);
-      background-size: 100% 100%, 300% 300%, 100% 100%; animation: ultraShift 6s ease infinite; }
-    @keyframes ultraShift { 0%,100% { background-position: 0 0, 0% 50%, 0 0; } 50% { background-position: 0 0, 100% 50%, 0 0; } }
+    /* 희귀도별 테두리 빛 (배경은 그대로, 테두리 색이 한 바퀴씩 돈다) */
+    @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+    @keyframes borderSpin { to { --ang: 360deg; } }
+    .b-card.glow { border: 2px solid transparent;
+      background:
+        linear-gradient(var(--card), var(--card)) padding-box,
+        conic-gradient(from var(--ang), var(--rc), color-mix(in srgb, var(--rc) 15%, transparent) 25%, var(--rc) 50%, color-mix(in srgb, var(--rc) 15%, transparent) 75%, var(--rc)) border-box;
+      box-shadow: 0 0 12px color-mix(in srgb, var(--rc) 45%, transparent), 0 0 2px color-mix(in srgb, var(--rc) 80%, transparent);
+      animation: borderSpin 4s linear infinite; }
+    .b-card.glow.click:hover { box-shadow: 0 0 22px color-mix(in srgb, var(--rc) 70%, transparent), 0 0 3px var(--rc); }
+    .b-card.ultra {
+      background:
+        linear-gradient(var(--card), var(--card)) padding-box,
+        conic-gradient(from var(--ang), #FF3B30, #FF9500, #FFE600, #34C759, #00C7FF, #5856D6, #C850FF, #FF3B30) border-box;
+      animation: borderSpin 2.5s linear infinite, rainbowGlow 2.5s linear infinite; }
+    @keyframes rainbowGlow {
+      0%, 100% { box-shadow: 0 0 16px rgba(255, 59, 48, 0.55); }
+      17% { box-shadow: 0 0 16px rgba(255, 149, 0, 0.55); }
+      33% { box-shadow: 0 0 16px rgba(255, 230, 0, 0.55); }
+      50% { box-shadow: 0 0 16px rgba(52, 199, 89, 0.55); }
+      67% { box-shadow: 0 0 16px rgba(0, 199, 255, 0.55); }
+      83% { box-shadow: 0 0 16px rgba(200, 80, 255, 0.55); }
+    }
+    @media (prefers-reduced-motion: reduce) { .b-card.glow, .b-card.ultra { animation: none; } }
     .new-tag { position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 900; color: #fff; background: var(--lose-color); padding: 1px 7px; border-radius: 99px; z-index: 1; }
     .bd-art { width: 170px; height: 180px; flex-shrink: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center;
       background: radial-gradient(80% 70% at 50% 40%, color-mix(in srgb, var(--rc) 60%, transparent), transparent 75%); }
