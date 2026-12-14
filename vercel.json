@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/CLAUDE.md", "destination": "/", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/s/:nick", "destination": "/api/share?nick=:nick" }
   ]
