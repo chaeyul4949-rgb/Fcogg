@@ -54,7 +54,9 @@ async function addPlayers(rows) {
   for (let i = 0; i < list.length; i += 200) {
     const part = list.slice(i, i + 200);
     const r = await c.execute({
-      sql: 'INSERT OR IGNORE INTO players (tag, name, core, trophies, icon, seen) VALUES ' + part.map(() => '(?,?,?,?,?,?)').join(','),
+      sql: 'INSERT INTO players (tag, name, core, trophies, icon, seen) VALUES ' + part.map(() => '(?,?,?,?,?,?)').join(',')
+        // 전적을 직접 조회해서 트로피를 아는 경우에만 갱신 (전투 기록에서 온 행은 트로피가 0이라 건드리지 않음)
+        + ' ON CONFLICT(tag) DO UPDATE SET name = excluded.name, core = excluded.core, trophies = excluded.trophies, icon = excluded.icon, seen = excluded.seen WHERE excluded.trophies > 0',
       args: part.flat(),
     });
     added += r.rowsAffected || 0;
