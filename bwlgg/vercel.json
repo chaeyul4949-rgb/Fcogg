@@ -1,8 +1,15 @@
 {
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "bwlgg.vercel.app" }], "destination": "https://bwlgg.xyz/:path*", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/s/:tag", "destination": "/api/share?tag=:tag" }
   ],
   "functions": {
-    "api/names.js": { "maxDuration": 60 }
-  }
+    "api/names.js": { "maxDuration": 60 },
+    "api/cron.js": { "maxDuration": 300 }
+  },
+  "crons": [
+    { "path": "/api/cron", "schedule": "7 19 * * *" }
+  ]
 }

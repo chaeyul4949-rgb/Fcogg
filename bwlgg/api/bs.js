@@ -27,6 +27,24 @@ module.exports = async (req, res) => {
   try {
     const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.BS_API_KEY}`, Accept: 'application/json' } });
     let body = await r.text();
+    // 사이트에서 경기 기록을 볼 때마다, 그 경기에 나온 플레이어를 닉네임 데이터베이스에 추가한다 (응답은 기다리지 않음)
+    if (r.ok && !req.query.names && p.endsWith('/battlelog') && process.env.TURSO_DATABASE_URL) {
+      try {
+        const rows = [];
+        (JSON.parse(body).items || []).forEach((it) => {
+          const bt = it.battle || {};
+          (bt.teams || (bt.players ? [bt.players] : [])).forEach((t) => t.forEach((x) => { if (x.tag && x.name) rows.push([x.tag, x.name, 0, 0]); }));
+        });
+        require('@vercel/functions').waitUntil(require('./_db').addPlayers(rows).catch(() => {}));
+      } catch (e) { /* 닉네임 저장 실패는 무시 */ }
+    }
+    // 플레이어 정보를 볼 때는 그 사람도 트로피·아이콘과 함께 추가
+    if (r.ok && !req.query.builds && /^\/players\/%23[0-9A-Z]+$/.test(p) && process.env.TURSO_DATABASE_URL) {
+      try {
+        const pl = JSON.parse(body);
+        require('@vercel/functions').waitUntil(require('./_db').addPlayers([[pl.tag, pl.name, pl.trophies, pl.icon && pl.icon.id]]).catch(() => {}));
+      } catch (e) { /* 무시 */ }
+    }
     // 닉네임 목록 수집용(tools/crawl-names.js): 경기 기록에서 플레이어 태그·이름만 돌려줘 전송량을 줄인다
     if (r.ok && req.query.names === '1' && p.endsWith('/battlelog')) {
       const seen = {};

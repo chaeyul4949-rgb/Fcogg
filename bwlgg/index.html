@@ -196,6 +196,43 @@
     /* 트로피 아이콘: 카드·목록 안의 img 규칙에 영향받지 않게 고정 */
     img.tri { display: inline-block !important; width: auto !important; height: 13px !important; margin: 0 3px 0 0 !important; padding: 0 !important; vertical-align: -1px; background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
     img.tri.lg { height: 18px !important; vertical-align: -3px; margin-right: 4px !important; }
+    /* 내 허브 */
+    .hub-container { display: flex; gap: 24px; align-items: flex-start; }
+    .hub-sidebar { width: 210px; background: var(--card); border-radius: 20px; padding: 12px; border: 1px solid var(--border); flex-shrink: 0; }
+    .hub-menu-item { padding: 13px 14px; border-radius: 12px; color: var(--muted-foreground); font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s; margin-bottom: 4px; }
+    .hub-menu-item:hover { background: var(--muted); color: var(--foreground); }
+    .hub-menu-item.active { background: var(--foreground); color: var(--background); }
+    .hub-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+    .hub-card { padding: 22px 24px; }
+    .hub-card h4 { font-size: 17px; font-weight: 900; margin-bottom: 4px; }
+    .hub-card .sub { font-size: 13px; color: var(--muted-foreground); font-weight: 600; margin-bottom: 14px; }
+    .hub-row { display: flex; gap: 8px; }
+    .hub-input { flex: 1; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); padding: 0 14px; font-size: 15px; font-weight: 700; outline: none; }
+    .hub-input:focus { border-color: var(--foreground); }
+    .hub-btn { height: 44px; padding: 0 18px; border-radius: 12px; border: none; background: var(--foreground); color: var(--background); font-weight: 800; font-size: 14px; cursor: pointer; }
+    .hub-btn.ghost { background: var(--muted); color: var(--foreground); }
+    .hub-btn.danger { background: var(--lose, #FF3B30); color: #fff; }
+    .hub-me { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .hub-me img.ic { width: 64px; height: 64px; border-radius: 16px; }
+    .hub-me .nm { font-size: 22px; font-weight: 900; }
+    .hub-me .tg { font-size: 13px; color: var(--muted-foreground); font-weight: 700; }
+    .hub-me .st { display: flex; gap: 14px; margin-top: 6px; font-size: 14px; font-weight: 800; flex-wrap: wrap; }
+    .hub-me .acts { margin-left: auto; display: flex; gap: 8px; }
+    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .set-row:last-child { border-bottom: none; }
+    .set-row b { font-size: 15px; font-weight: 800; display: block; }
+    .set-row span { font-size: 12.5px; color: var(--muted-foreground); font-weight: 600; }
+    .switch { width: 48px; height: 28px; border-radius: 99px; background: var(--muted); border: 1px solid var(--border); position: relative; cursor: pointer; flex-shrink: 0; transition: 0.2s; }
+    .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: 0.2s; }
+    .switch.on { background: #34C759; border-color: #34C759; }
+    .switch.on::after { left: 23px; }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+    .seg button { height: 34px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); font-weight: 800; font-size: 13px; cursor: pointer; }
+    .seg button.on { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+    .hub-empty { font-size: 14px; color: var(--muted-foreground); font-weight: 600; text-align: center; padding: 18px 0; }
+    .row-x { margin-left: 10px; border: none; background: var(--muted); color: var(--muted-foreground); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 12px; flex-shrink: 0; }
+    @media (max-width: 760px) { .hub-container { flex-direction: column; } .hub-sidebar { width: 100%; display: flex; overflow-x: auto; } .hub-menu-item { white-space: nowrap; margin: 0 4px 0 0; } }
+    html[data-motion="off"] .b-card.glow, html[data-motion="off"] .b-card.ultra { animation: none !important; }
     .b-card .pb { position: absolute; top: 4px; right: 4px; width: 26px !important; height: auto !important; margin: 0 !important; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
     .pres-card { padding: 18px 20px; margin-bottom: 28px; }
     .pres-empty { font-size: 14px; font-weight: 600; color: var(--muted-foreground); text-align: center; padding: 10px; }
@@ -236,6 +273,18 @@
     .bd-tags { display: flex; gap: 6px; margin: 6px 0 8px; flex-wrap: wrap; }
     .bd-tag { font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 99px; background: var(--muted); color: var(--foreground); }
     .bd-desc { font-size: 13.5px; color: var(--muted-foreground); line-height: 1.6; }
+    .rec-sub { font-size: 12px; color: var(--muted-foreground); margin: -4px 0 10px; }
+    .rec-box { display: grid; gap: 14px; margin-bottom: 20px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; }
+    .rec-h { font-size: 13px; font-weight: 800; margin-bottom: 6px; } .rec-h small { font-weight: 600; color: var(--muted-foreground); margin-left: 4px; }
+    .rec-row { display: grid; grid-template-columns: 34px 1fr 80px 46px; gap: 10px; align-items: center; padding: 4px 0; }
+    .rec-row img { width: 34px; height: 34px; object-fit: contain; }
+    .rec-n { font-size: 13px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rec-best { font-size: 10px; padding: 2px 6px; border-radius: 6px; background: #FFC93C; color: #1D1D1F; }
+    .rec-own { font-size: 10px; margin-left: 6px; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+    .rec-own.yes { background: rgba(52,199,89,.18); color: #34C759; } .rec-own.no { background: rgba(255,69,58,.15); color: #FF453A; }
+    .rec-bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; } .rec-bar i { display: block; height: 100%; background: #FFC93C; }
+    .rec-row:not(.top) .rec-bar i { background: var(--muted-foreground); opacity: .6; }
+    .rec-p { font-size: 12px; font-weight: 800; text-align: right; }
     .acc-item { display: flex; gap: 12px; align-items: center; }
     .acc-item img { width: 44px; height: 44px; flex-shrink: 0; }
     .acc-item b { font-size: 14px; }
@@ -412,6 +461,7 @@
       <button class="tab-btn" data-tab="ranking" onclick="switchTab('ranking')">랭킹</button>
       <button class="tab-btn" data-tab="club" onclick="switchTab('club')">클럽 검색</button>
       <button class="tab-btn" data-tab="brawlers" onclick="switchTab('brawlers')">브롤러 도감</button>
+      <button class="tab-btn" data-tab="hub" onclick="switchTab('hub')">내 허브</button>
     </nav>
   </header>
 
@@ -507,6 +557,23 @@
       <div class="chip-row" id="dex-class"></div>
     </div>
     <div id="brawlers-result"></div>
+  </div>
+
+  <!-- 내 허브 -->
+  <div id="tab-hub" class="tab-content">
+    <div class="hero-search-section">
+      <h3 class="page-title">내 허브</h3>
+      <p class="page-desc">내 계정, 즐겨찾기, 최근 검색, 사이트 설정을 한곳에서 관리하세요. 모든 정보는 이 기기에만 저장돼요.</p>
+    </div>
+    <div class="hub-container">
+      <div class="hub-sidebar">
+        <div class="hub-menu-item active" data-hub="account" onclick="switchHub('account')">👤 내 계정</div>
+        <div class="hub-menu-item" data-hub="favorites" onclick="switchHub('favorites')">⭐ 즐겨찾기</div>
+        <div class="hub-menu-item" data-hub="history" onclick="switchHub('history')">🔍 최근 검색 기록</div>
+        <div class="hub-menu-item" data-hub="settings" onclick="switchHub('settings')">🛠️ 설정</div>
+      </div>
+      <div class="hub-content" id="hub-content"></div>
+    </div>
   </div>
 
   <footer class="site-footer">
@@ -651,6 +718,7 @@ function switchTab(tab, push = true) {
   if (tab === 'rotation' && !loaded.rotation) loadRotation();
   if (tab === 'ranking' && !loaded.ranking) loadRanking();
   if (tab === 'brawlers' && !loaded.brawlers) loadBrawlers();
+  if (tab === 'hub') renderHub();
   if (push) history.replaceState(null, '', tab === 'search' ? location.pathname : '#' + tab);
 }
 function goHome() {
@@ -662,9 +730,9 @@ function goHome() {
 
 // ===================== 최근 검색 =====================
 function getRecent() { try { return JSON.parse(localStorage.getItem('bwl_recent') || '[]'); } catch (e) { return []; } }
-function addRecent(tag, name) {
+function addRecent(tag, name, trophies, icon) {
   const list = getRecent().filter((r) => r.tag !== tag);
-  list.unshift({ tag, name });
+  list.unshift({ tag, name, trophies, icon });
   localStorage.setItem('bwl_recent', JSON.stringify(list.slice(0, 8)));
   renderRecent();
 }
@@ -691,6 +759,13 @@ function searchPlayer() {
 // 목록 한 줄: [태그, 닉네임, 트로피, 클럽 이름, 프로필 아이콘 id]
 let nameIndex = null, nameList = null;
 const normName = (s) => String(s || '').toLowerCase().replace(/\s+/g, '');
+// 핵심 이름: 'KR|모카', '🌸모카★' 처럼 앞에 붙은 클럽 표시·이모지·기호를 뺀 이름 (tools/crawl-names.js 와 같은 규칙)
+function coreName(s) {
+  let n = normName(s);
+  if (n.includes('|')) n = n.slice(n.lastIndexOf('|') + 1);
+  const c = n.replace(/[^\p{L}\p{N}]/gu, '');
+  return c || normName(s);
+}
 const kNum = (n) => n >= 1000 ? (Math.floor(n / 100) / 10).toFixed(1).replace(/\.0$/, '') + 'k' : String(n || 0);
 function getSeen() { try { return JSON.parse(localStorage.getItem('bwl_seen') || '[]'); } catch (e) { return []; } }
 function rememberPlayers(player, battles) {
@@ -745,20 +820,36 @@ function loadShard(norm) {
   }).catch(() => []));
   return shardCache.get(i);
 }
+// 데이터베이스(매일 새로 모은 플레이어) 검색: 응답이 늦으면 기다리지 않는다
+const dbCache = new Map();
+function searchDb(q) {
+  if (!dbCache.has(q)) dbCache.set(q, fetch('/api/search?q=' + encodeURIComponent(q)).then((r) => (r.ok ? r.json() : { players: [] })).then((d) => d.players || []).catch(() => []));
+  return Promise.race([dbCache.get(q), new Promise((r) => setTimeout(() => r([]), 2500))]);
+}
 async function findNames(q, limit) {
   const key = normName(q);
   if (!key) return [];
-  const [list, shard] = await Promise.all([allNames(), Array.from(key).length >= 2 ? loadShard(key) : []]);
+  const kc = coreName(q);
+  const two = (k) => Array.from(k).length >= 2;
+  const [list, s1, s2, db] = await Promise.all([
+    allNames(),
+    two(key) ? loadShard(key) : [],
+    two(kc) && shardOf(kc) !== shardOf(key) ? loadShard(kc) : [],
+    Array.from(key).length >= 1 ? searchDb(q) : [],
+  ]);
   const hits = new Map();
   const consider = (x, n) => {
-    const score = n === key ? 0 : n.startsWith(key) ? 1 : n.includes(key) ? 2 : -1;
+    const c = coreName(x[1]);
+    const score = n === key || c === kc ? 0 : n.startsWith(key) || c.startsWith(kc) ? 1 : n.includes(key) || c.includes(kc) ? 2 : -1;
     if (score < 0) return;
     const old = hits.get(x[0]);
     if (!old || score < old[0]) hits.set(x[0], [score, [x[0], x[1], x[2] || (old && old[1][2]) || 0, x[3] || (old && old[1][3]) || '', x[4] || (old && old[1][4]) || 0]]);
   };
   for (const x of list) consider(x, x[5]);
   // 조각 파일 한 줄: [태그, 닉네임, 트로피÷100, 아이콘-28000000] (뒤쪽 값은 없을 수 있음)
-  for (const x of shard) consider([x[0], x[1], (x[2] || 0) * 100, '', x[3] ? 28000000 + x[3] : 0], normName(x[1]));
+  for (const x of [...s1, ...s2]) consider([x[0], x[1], (x[2] || 0) * 100, '', x[3] ? 28000000 + x[3] : 0], normName(x[1]));
+  // 데이터베이스 한 줄: [태그, 닉네임, 트로피, 아이콘]
+  for (const x of db) consider([x[0], x[1], x[2] || 0, '', x[3] || 0], normName(x[1]));
   return [...hits.values()].sort((a, b) => a[0] - b[0] || b[1][2] - a[1][2]).slice(0, limit).map((h) => h[1]);
 }
 const pIcon = (x) => `<img class="np-ic" src="${IMG.icon(x[4] || 28000000)}" alt="" loading="lazy" onerror="imgErr(this)">`;
@@ -775,7 +866,7 @@ async function renderSuggest() {
   const q = document.getElementById('search-input').value.trim();
   const seq = ++suggestSeq;
   suggestSel = -1;
-  if (!q || q.startsWith('#')) { box.hidden = true; return; }
+  if (!q || q.startsWith('#') || !getSettings().suggest) { box.hidden = true; return; }
   const hits = await findNames(q, 10);
   if (seq !== suggestSeq) return;
   const ct = cleanTag(q);
@@ -816,21 +907,33 @@ function runEnter() {
 }
 
 // 검색 버튼·엔터: 전적 자리에 크게 목록
+let nameHits = [], nameShown = 0;
+const npRow = (x) => `<div class="np-row" onclick="openPlayer('${esc(x[0])}')">${pIcon(x)}<div class="np-main"><div><span class="np-name">${esc(x[1])}</span> <span class="np-tag">#${esc(x[0])}</span></div>${x[3] ? `<div class="np-club">${esc(x[3])}</div>` : ''}</div>${pTr(x)}</div>`;
 async function searchName(q) {
   hideSuggest();
   const box = document.getElementById('search-result');
   document.getElementById('hero-section').style.display = '';
   history.replaceState(null, '', '#n/' + encodeURIComponent(q));
   box.innerHTML = loadingHtml();
-  const hits = await findNames(q, 100);
+  nameHits = await findNames(q, 2000);
+  nameShown = 0;
   const ct = cleanTag(q);
   const tagTry = validTag(ct) ? `<div class="np-row" onclick="openPlayer('${esc(ct)}')"><div class="np-ic np-hash">#</div><div class="np-main"><span class="np-name">#${esc(ct)}</span> <span class="np-tag">닉네임이 아니라 태그라면 여기를 누르세요</span></div></div>` : '';
   box.innerHTML = `<div class="shadcn-card np-list">
-    <div class="np-head">"${esc(q)}" 검색 결과 <small>${hits.length}명${hits.length === 100 ? ' 이상' : ''}</small></div>
-    ${tagTry}
-    ${hits.map((x) => `<div class="np-row" onclick="openPlayer('${esc(x[0])}')">${pIcon(x)}<div class="np-main"><div><span class="np-name">${esc(x[1])}</span> <span class="np-tag">#${esc(x[0])}</span></div>${x[3] ? `<div class="np-club">${esc(x[3])}</div>` : ''}</div>${pTr(x)}</div>`).join('')}
-    ${hits.length ? '' : `<div class="error-state"><p>찾는 닉네임이 없어요.</p><p style="font-size:13px;color:var(--muted-foreground)">닉네임은 랭킹 상위 플레이어, 상위 클럽 멤버, 내가 본 전적에 나온 플레이어만 찾을 수 있어요. 태그로 검색해 주세요.</p></div>`}
-  </div>`;
+    <div class="np-head">"${esc(q)}" 검색 결과 <small>${num(nameHits.length)}명${nameHits.length >= 2000 ? ' 이상' : ''}</small></div>
+    ${tagTry}<div id="np-rows"></div>
+    ${nameHits.length ? '' : `<div class="error-state"><p>찾는 닉네임이 없어요.</p><p style="font-size:13px;color:var(--muted-foreground)">기록에 아직 없는 플레이어예요. 태그로 한 번 검색하면 그 경기에 나온 사람들과 함께 목록에 추가돼요.</p></div>`}
+  </div><button class="btn-load-more" id="np-more" onclick="moreNames()" hidden></button>`;
+  moreNames();
+}
+function moreNames() {
+  const next = nameHits.slice(nameShown, nameShown + 50);
+  nameShown += next.length;
+  document.getElementById('np-rows').insertAdjacentHTML('beforeend', next.map(npRow).join(''));
+  const btn = document.getElementById('np-more');
+  const left = nameHits.length - nameShown;
+  btn.hidden = left <= 0;
+  btn.textContent = `더 보기 (${num(left)}명 더)`;
 }
 async function openPlayer(tag) {
   tag = cleanTag(tag);
@@ -846,7 +949,7 @@ async function openPlayer(tag) {
     const [player, log] = await Promise.all([bs(`/players/${enc(tag)}`), bs(`/players/${enc(tag)}/battlelog`).catch(() => ({ items: [] }))]);
     await loadDexData().catch(() => {});
     current = { player, battles: log.items || [], filter: 'all', shown: 10, brShown: 18 };
-    addRecent(cleanTag(player.tag), player.name);
+    addRecent(cleanTag(player.tag), player.name, player.trophies, player.icon && player.icon.id);
     rememberPlayers(player, current.battles);
     renderPlayer();
   } catch (e) {
@@ -923,6 +1026,7 @@ function renderPlayer() {
             <button class="action-btn" onclick="openPlayer('${esc(p.tag)}')">전적 갱신</button>
             <button class="action-btn" onclick="shareLink()">공유하기</button>
             <button class="action-btn" onclick="copyLink()">링크 복사</button>
+            <button class="action-btn" id="fav-btn" onclick="toggleFav()">${isFav(p.tag) ? '★ 즐겨찾기 해제' : '☆ 즐겨찾기'}</button>
             <button class="action-btn" onclick="compareWith('${esc(p.tag)}')">1:1 비교</button>
           </div>
         </div>
@@ -1341,8 +1445,32 @@ function renderDex() {
         <div class="owns">${b.gadgets.map((g) => `<img class="own" src="${IMG.gadget(g.id)}" alt="" loading="lazy" onerror="imgErr(this)">`).join('')}${b.starPowers.map((g) => `<img class="own" src="${IMG.starPower(g.id)}" alt="" loading="lazy" onerror="imgErr(this)">`).join('')}</div>
       </div>`).join('')}</div>`;
 }
+// 추천 빌드: tools/crawl-builds.js 가 만든 data/builds.json (실제 플레이어들이 처음 고른 가젯·스타파워·기어 비율)
+const GEAR_KO = { 62000000: '속도', 62000001: '회복', 62000002: '피해', 62000003: '시야', 62000004: '보호막', 62000005: '재장전 속도', 62000006: '특수 공격 충전', 62000007: '단단한 머리', 62000008: '매콤한 손맛', 62000012: '기진맥진 폭풍', 62000014: '펫 파워', 62000015: '네쌍둥이', 62000016: '슈퍼 터렛', 62000017: '가젯 재사용 대기 시간' };
+let buildsData = null;
+const loadBuilds = () => buildsData || (buildsData = fetch('/data/builds.json').then((r) => r.json()).catch(() => { buildsData = null; return null; }));
+function recHtml(b, my, data) {
+  const r = data && data.brawlers && data.brawlers[b.id];
+  if (!r) return '';
+  const has = (list, id) => my && (my[list] || []).some((x) => x.id === id);
+  const nameOf = (list, id) => ((b[list] || []).find((x) => x.id === id) || {}).name;
+  const row = (kind, list, arr, n, title, getName) => {
+    if (!arr || !arr.length || !n) return '';
+    return `<div class="rec-group"><div class="rec-h">${title} <small>${num(n)}명 기준</small></div>${arr.slice(0, 3).map(([id, pct], i) => {
+      const nm = getName(id) || '';
+      const own = my ? (has(list, id) ? '<span class="rec-own yes">보유</span>' : '<span class="rec-own no">미보유</span>') : '';
+      return `<div class="rec-row${i === 0 ? ' top' : ''}"><img src="${IMG[kind](id)}" alt="" onerror="imgErr(this)"><div class="rec-n">${i === 0 ? '<b class="rec-best">추천</b> ' : ''}${esc(nm)}${own}</div><div class="rec-bar"><i style="width:${Math.max(3, pct)}%"></i></div><div class="rec-p">${pct}%</div></div>`;
+    }).join('')}</div>`;
+  };
+  const html = row('gadget', 'gadgets', r.g, r.gn, '가젯', (id) => nameOf('gadgets', id))
+    + row('starPower', 'starPowers', r.s, r.sn, '스타 파워', (id) => nameOf('starPowers', id))
+    + row('gear', 'gears', r.e, r.en, '기어', (id) => GEAR_KO[id]);
+  if (!html) return '';
+  return `<div class="card-title" style="margin-top:4px">추천 빌드</div><div class="rec-sub">실제 플레이어 ${num(r.owners || 0)}명이 가장 먼저 고른 선택이에요.${my ? ' 내 보유 여부도 같이 보여드려요.' : ''}</div><div class="rec-box">${html}</div>`;
+}
 async function openBrawler(id, mine) {
   await loadDexData().catch(() => {});
+  const builds = await Promise.race([loadBuilds(), new Promise((res) => setTimeout(() => res(null), 1500))]);
   const b = brawlerList.find((x) => x.id === id);
   if (!b) return;
   const my = mine && current && (current.player.brawlers || []).find((x) => x.id === id);
@@ -1364,6 +1492,7 @@ async function openBrawler(id, mine) {
       </div>
     </div>
     ${myHtml}
+    ${recHtml(b, my, builds)}
     <div class="card-title">가젯</div><div class="acc-list">${acc('gadget', b.gadgets)}</div>
     <div class="card-title" style="margin-top:16px">스타 파워</div><div class="acc-list">${acc('starPower', b.starPowers)}</div>
     <div class="card-title" style="margin-top:20px">한국 ${esc(b.name)} 랭킹 TOP 10</div>`;
@@ -1373,6 +1502,93 @@ async function openBrawler(id, mine) {
     const { items } = await bs(`/rankings/kr/brawlers/${id}`);
     body.innerHTML = head + `<div>${items.slice(0, 10).map((r) => `<div class="rank-row" style="padding:10px 6px" onclick="openPlayer('${esc(r.tag)}')"><div class="rank-no ${r.rank <= 3 ? 'top' : ''}">${r.rank}</div><img src="${IMG.icon(r.icon && r.icon.id)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="rank-name"><span ${nameColor(r.nameColor)}>${esc(r.name)}</span><small>${r.club ? esc(r.club.name) : '클럽 없음'}</small></div><div class="rank-tr">${trIco}${num(r.trophies)}</div></div>`).join('') || '<div class="match-sub">랭킹 정보가 없어요.</div>'}</div>`;
   } catch (e) { body.innerHTML = head + '<div class="match-sub" style="padding:12px 0">랭킹은 API 키 설정 후 볼 수 있어요.</div>'; }
+}
+
+// ===================== 내 허브 =====================
+// 모든 정보는 이 기기(localStorage)에만 저장한다
+const SETTINGS_DEFAULT = { motion: true, suggest: true, region: 'kr', myTag: '' };
+function getSettings() { try { return { ...SETTINGS_DEFAULT, ...JSON.parse(localStorage.getItem('bwl_settings') || '{}') }; } catch (e) { return { ...SETTINGS_DEFAULT }; } }
+function setSetting(k, v) { const s = getSettings(); s[k] = v; try { localStorage.setItem('bwl_settings', JSON.stringify(s)); } catch (e) {} applySettings(); }
+function applySettings() {
+  const s = getSettings();
+  document.documentElement.setAttribute('data-motion', s.motion ? 'on' : 'off');
+  if (!loaded.ranking) {
+    rankState.region = s.region;
+    document.querySelectorAll('#rank-region .mt-chip').forEach((b) => b.classList.toggle('active', b.dataset.v === s.region));
+  }
+}
+function getFavs() { try { return JSON.parse(localStorage.getItem('bwl_fav') || '[]'); } catch (e) { return []; } }
+const isFav = (tag) => getFavs().some((f) => f.tag === cleanTag(tag));
+function toggleFav() {
+  if (!current) return;
+  const p = current.player, tag = cleanTag(p.tag);
+  let list = getFavs();
+  if (list.some((f) => f.tag === tag)) { list = list.filter((f) => f.tag !== tag); toast('즐겨찾기에서 뺐어요.'); }
+  else { list.unshift({ tag, name: p.name, trophies: p.trophies, icon: p.icon && p.icon.id }); toast('즐겨찾기에 추가했어요. 내 허브에서 볼 수 있어요.'); }
+  try { localStorage.setItem('bwl_fav', JSON.stringify(list.slice(0, 100))); } catch (e) {}
+  const btn = document.getElementById('fav-btn');
+  if (btn) btn.textContent = isFav(tag) ? '★ 즐겨찾기 해제' : '☆ 즐겨찾기';
+}
+function removeFav(tag, ev) { ev.stopPropagation(); localStorage.setItem('bwl_fav', JSON.stringify(getFavs().filter((f) => f.tag !== tag))); renderHub(); }
+
+let hubSection = 'account';
+function switchHub(sec) { hubSection = sec; renderHub(); }
+const hubPlayerRow = (x, removeFn) => `<div class="rank-row" onclick="openPlayer('${esc(x.tag)}')"><img src="${IMG.icon(x.icon || 28000000)}" alt="" loading="lazy" onerror="imgErr(this)"><div class="rank-name">${esc(x.name || x.tag)}<small>#${esc(x.tag)}</small></div>${x.trophies ? `<div class="rank-tr">${trIco}${num(x.trophies)}</div>` : ''}${removeFn ? `<button class="row-x" onclick="${removeFn}('${esc(x.tag)}', event)" aria-label="삭제">✕</button>` : ''}</div>`;
+
+async function renderHub() {
+  document.querySelectorAll('.hub-menu-item').forEach((m) => m.classList.toggle('active', m.dataset.hub === hubSection));
+  const box = document.getElementById('hub-content');
+  const s = getSettings();
+  if (hubSection === 'account') {
+    if (!s.myTag) {
+      box.innerHTML = `<div class="shadcn-card hub-card"><h4>내 브롤스타즈 계정 연결</h4><div class="sub">내 태그를 연결해 두면 여기서 바로 내 트로피·성장도·프레스티지를 볼 수 있어요.</div>
+        <div class="hub-row"><input class="hub-input" id="hub-tag" placeholder="#내 태그 (예: #2PP)" onkeydown="if(event.key==='Enter') linkMyTag()"><button class="hub-btn" onclick="linkMyTag()">연결</button></div></div>`;
+      return;
+    }
+    box.innerHTML = `<div class="shadcn-card hub-card">${loadingHtml()}</div>`;
+    try {
+      const p = await bs(`/players/${enc(s.myTag)}`);
+      await loadDexData().catch(() => {});
+      const g = growthOf(p);
+      box.innerHTML = `<div class="shadcn-card hub-card"><h4>내 계정</h4><div class="sub">이 기기에 연결된 계정이에요.</div>
+        <div class="hub-me"><img class="ic" src="${IMG.icon(p.icon && p.icon.id)}" alt="" onerror="imgErr(this)">
+          <div><div class="nm">${esc(p.name)}</div><div class="tg">${esc(p.tag)}${p.club && (p.club.name || '').trim() ? ' · ' + esc(p.club.name.trim()) : ''}</div>
+          <div class="st"><span>${trophy}${num(p.trophies)}</span><span>${esc(g.tier[1])} ${g.score}점</span><span>프레스티지 ${num(g.d.prestige)}</span><span>Lv.${p.expLevel}</span></div></div>
+          <div class="acts"><button class="hub-btn" onclick="openPlayer('${esc(s.myTag)}')">내 전적 보기</button><button class="hub-btn ghost" onclick="setSetting('myTag', ''); renderHub()">연결 해제</button></div>
+        </div></div>`;
+    } catch (e) { box.innerHTML = `<div class="shadcn-card hub-card">${errorHtml(e)}<div style="text-align:center"><button class="hub-btn ghost" onclick="setSetting('myTag', ''); renderHub()">다른 태그로 연결</button></div></div>`; }
+  } else if (hubSection === 'favorites') {
+    const list = getFavs();
+    box.innerHTML = `<div class="shadcn-card hub-card"><h4>즐겨찾기 (${list.length})</h4><div class="sub">전적 화면의 "☆ 즐겨찾기" 버튼으로 추가할 수 있어요.</div>
+      ${list.length ? `<div class="rank-wrap" style="padding:0">${list.map((x) => hubPlayerRow(x, 'removeFav')).join('')}</div>` : '<div class="hub-empty">아직 즐겨찾기한 플레이어가 없어요.</div>'}</div>`;
+  } else if (hubSection === 'history') {
+    const list = getRecent();
+    box.innerHTML = `<div class="shadcn-card hub-card"><div style="display:flex;justify-content:space-between;align-items:center"><h4>최근 검색 기록 (${list.length})</h4>${list.length ? `<button class="hub-btn ghost" style="height:34px" onclick="localStorage.removeItem('bwl_recent'); renderRecent(); renderHub()">전체 삭제</button>` : ''}</div>
+      <div class="sub">최근에 본 전적이 최대 8개까지 저장돼요.</div>
+      ${list.length ? `<div class="rank-wrap" style="padding:0">${list.map((x) => hubPlayerRow(x, 'removeRecentHub')).join('')}</div>` : '<div class="hub-empty">최근 검색 기록이 없어요.</div>'}</div>`;
+  } else {
+    const th = document.documentElement.getAttribute('data-theme') || 'light';
+    const sw = (k, on) => `<div class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" onclick="setSetting('${k}', ${!on}); renderHub()"></div>`;
+    box.innerHTML = `<div class="shadcn-card hub-card"><h4>설정</h4><div class="sub">이 기기에서만 적용돼요.</div>
+      <div class="set-row"><div><b>테마</b><span>사이트 색상</span></div><div class="seg">${[['light', '라이트'], ['dark', '다크'], ['neon', '네온'], ['pink', '핑크']].map(([v, l]) => `<button class="${th === v ? 'on' : ''}" onclick="applyTheme('${v}'); renderHub()">${l}</button>`).join('')}</div></div>
+      <div class="set-row"><div><b>브롤러 테두리 애니메이션</b><span>희귀도 색 테두리가 도는 효과. 끄면 화면이 가벼워져요.</span></div>${sw('motion', s.motion)}</div>
+      <div class="set-row"><div><b>검색 자동완성</b><span>닉네임을 치는 동안 검색바 아래에 플레이어 목록을 보여줘요.</span></div>${sw('suggest', s.suggest)}</div>
+      <div class="set-row"><div><b>랭킹 기본 지역</b><span>랭킹 탭을 열었을 때 처음 보여줄 지역</span></div><div class="seg">${[['kr', '한국'], ['global', '글로벌'], ['jp', '일본'], ['us', '미국']].map(([v, l]) => `<button class="${s.region === v ? 'on' : ''}" onclick="setSetting('region', '${v}'); renderHub()">${l}</button>`).join('')}</div></div>
+      <div class="set-row"><div><b>저장된 정보 지우기</b><span>최근 검색, 즐겨찾기, 내 계정 연결, 설정을 모두 지워요.</span></div><button class="hub-btn danger" style="height:36px" onclick="resetLocal()">모두 지우기</button></div>
+    </div>`;
+  }
+}
+function removeRecentHub(tag, ev) { removeRecent(tag, ev); renderHub(); }
+async function linkMyTag() {
+  const tag = cleanTag(document.getElementById('hub-tag').value);
+  if (!validTag(tag)) return toast('올바른 태그를 입력해 주세요.');
+  setSetting('myTag', tag);
+  renderHub();
+}
+function resetLocal() {
+  if (!confirm('최근 검색, 즐겨찾기, 내 계정 연결, 설정을 모두 지울까요?')) return;
+  ['bwl_recent', 'bwl_fav', 'bwl_settings', 'bwl_seen'].forEach((k) => localStorage.removeItem(k));
+  applySettings(); renderRecent(); renderHub(); toast('모두 지웠어요.');
 }
 
 // ===================== 테마 =====================
@@ -1391,12 +1607,13 @@ renderRecent();
 loadDexData().catch(() => {});
 (function route() {
   const h = decodeURIComponent(location.hash.slice(1));
+  applySettings();
   // 닉네임 검색이 바로 되도록 서버 목록을 미리 받아 둔다
   setTimeout(() => loadNames().then((l) => { serverNames = l; nameList = null; }).catch(() => {}), 1500);
   if (h.startsWith('p/')) openPlayer(h.slice(2));
   else if (h.startsWith('c/')) openClub(h.slice(2));
   else if (h.startsWith('n/')) { document.getElementById('search-input').value = h.slice(2); searchName(h.slice(2)); }
-  else if (['h2h', 'rotation', 'ranking', 'club', 'brawlers'].includes(h)) switchTab(h, false);
+  else if (['h2h', 'rotation', 'ranking', 'club', 'brawlers', 'hub'].includes(h)) switchTab(h, false);
 })();
 </script>
 </body>

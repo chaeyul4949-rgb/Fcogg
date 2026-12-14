@@ -1,0 +1,8 @@
+{
+  "name": "bwlgg",
+  "private": true,
+  "dependencies": {
+    "@libsql/client": "^0.15.0",
+    "@vercel/functions": "^2.0.0"
+  }
+}

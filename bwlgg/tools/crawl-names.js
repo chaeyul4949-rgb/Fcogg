@@ -19,6 +19,13 @@ const SHARDS = 4096;
 
 // 사이트(index.html)와 같은 규칙
 const normName = (s) => String(s || '').toLowerCase().replace(/\s+/g, '');
+// 핵심 이름: 'KR|모카', '🌸모카★' 처럼 앞에 붙은 클럽 표시·이모지·기호를 뺀 이름 (사이트 index.html 과 같은 규칙)
+function coreName(s) {
+  let n = normName(s);
+  if (n.includes('|')) n = n.slice(n.lastIndexOf('|') + 1);
+  const c = n.replace(/[^\p{L}\p{N}]/gu, '');
+  return c || normName(s);
+}
 const plain = (x) => String(x || '').replace(/<\/?c[0-9a-fA-F]*>/g, '').trim();
 function shardOf(norm) {
   const cs = Array.from(norm).slice(0, 2).map((c) => c.codePointAt(0));
@@ -132,7 +139,10 @@ async function main() {
     const n = normName(x[1]); if (!n) continue;
     const row = [x[0], x[1], Math.round((x[2] || 0) / 100), x[4] ? x[4] - 28000000 : 0];
     while (row.length > 2 && !row[row.length - 1]) row.pop();
-    shards[shardOf(n)].push(row);
+    // 원래 이름 앞 두 글자 조각과, 핵심 이름 앞 두 글자 조각 양쪽에 넣는다
+    const a = shardOf(n), b = shardOf(coreName(x[1]));
+    shards[a].push(row);
+    if (b !== a) shards[b].push(row);
   }
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
