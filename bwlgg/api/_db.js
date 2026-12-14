@@ -1,6 +1,7 @@
 // 닉네임 데이터베이스(Turso) 공통 코드. 파일 이름이 _ 로 시작해서 주소로 열리지 않는다.
 //   players: 매일 자동 수집(api/cron.js)과 사이트에서 본 경기 기록(api/bs.js)으로 새로 찾은 플레이어
 //   기존 약 486만 명은 사이트 파일(data/names)에 있다.
+//   clubs: 클럽 이름 검색용. 사이트에서 본 클럽·플레이어의 클럽(api/bs.js)과 나라별 클럽 랭킹(api/cron.js)
 // Turso 무료 플랜은 한 달에 1,000만 줄까지만 쓸 수 있어서, 하루에 새로 넣는 수를 DAILY_MAX 로 제한한다.
 const { createClient } = require('@libsql/client/web');
 
@@ -25,6 +26,8 @@ function db() {
       'CREATE TABLE IF NOT EXISTS players (tag TEXT PRIMARY KEY, name TEXT NOT NULL, core TEXT NOT NULL, trophies INTEGER NOT NULL DEFAULT 0, icon INTEGER NOT NULL DEFAULT 0, seen INTEGER NOT NULL DEFAULT 0)',
       'CREATE INDEX IF NOT EXISTS players_core ON players(core)',
       'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER NOT NULL DEFAULT 0)',
+      'CREATE TABLE IF NOT EXISTS clubs (tag TEXT PRIMARY KEY, name TEXT NOT NULL, core TEXT NOT NULL, trophies INTEGER NOT NULL DEFAULT 0, members INTEGER NOT NULL DEFAULT 0, badge INTEGER NOT NULL DEFAULT 0, seen INTEGER NOT NULL DEFAULT 0)',
+      'CREATE INDEX IF NOT EXISTS clubs_core ON clubs(core)',
     ], 'write').catch((e) => { client = null; throw e; });
   }
   return client;
@@ -61,8 +64,51 @@ async function addPlayers(rows) {
     });
     added += r.rowsAffected || 0;
   }
-  if (added) await c.execute({ sql: 'INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = v + excluded.v', args: ['w:' + today(), added] });
+  await addUsed(added);
   return added;
+}
+
+// 오늘 쓴 줄 수를 더한다 (플레이어·클럽이 같은 일일 상한을 나눠 쓴다)
+async function addUsed(n) {
+  if (n) await db().execute({ sql: 'INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = v + excluded.v', args: ['w:' + today(), n] });
+}
+
+// rows: [[태그(#포함 가능), 클럽 이름, 트로피, 멤버 수, 배지id], ...] → 새로 들어가거나 바뀐 수
+//   플레이어 정보에서 온 클럽은 태그·이름만 있어서(트로피 0) 이미 있는 클럽은 건드리지 않는다.
+async function addClubs(rows) {
+  const c = db(); if (!c || !rows.length) return 0;
+  await ready;
+  const left = DAILY_MAX - (await usedToday());
+  if (left <= 0) return 0;
+  const now = Math.floor(Date.now() / 1000);
+  const uniq = new Map();
+  for (const [tag, name, tr, mem, badge] of rows) {
+    const t = String(tag || '').replace('#', '').toUpperCase(); const n = plain(name);
+    if (t && n) uniq.set(t, [t, n, coreName(n), tr || 0, mem || 0, badge || 0, now]);
+  }
+  const list = [...uniq.values()].slice(0, left);
+  let added = 0;
+  for (let i = 0; i < list.length; i += 200) {
+    const part = list.slice(i, i + 200);
+    const r = await c.execute({
+      sql: 'INSERT INTO clubs (tag, name, core, trophies, members, badge, seen) VALUES ' + part.map(() => '(?,?,?,?,?,?,?)').join(',')
+        + ' ON CONFLICT(tag) DO UPDATE SET name = excluded.name, core = excluded.core, trophies = excluded.trophies, members = excluded.members, badge = excluded.badge, seen = excluded.seen WHERE excluded.trophies > 0',
+      args: part.flat(),
+    });
+    added += r.rowsAffected || 0;
+  }
+  await addUsed(added);
+  return added;
+}
+
+// 핵심 이름이 q 로 시작하는 클럽 → [[태그(# 없이), 이름, 트로피, 멤버 수, 배지id], ...] 트로피 높은 순
+async function searchClubs(q, limit = 300) {
+  const c = db(); if (!c) return [];
+  await ready;
+  const k = coreName(q);
+  if (!k) return [];
+  const r = await c.execute({ sql: 'SELECT tag, name, trophies, members, badge FROM clubs WHERE core >= ? AND core < ? LIMIT ?', args: [k, k + '\uffff', limit] });
+  return r.rows.map((x) => [x.tag, x.name, Number(x.trophies), Number(x.members), Number(x.badge)]).sort((a, b) => b[2] - a[2]);
 }
 
 // 핵심 이름이 q 로 시작하는 플레이어 (색인 범위 검색이라 읽는 줄 수가 적다)
@@ -82,4 +128,4 @@ async function count() {
   return Number(r.rows[0].n);
 }
 
-module.exports = { db, addPlayers, search, count, usedToday, coreName, DAILY_MAX };
+module.exports = { db, addPlayers, search, addClubs, searchClubs, count, usedToday, coreName, DAILY_MAX };
