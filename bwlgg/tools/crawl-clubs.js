@@ -13,6 +13,8 @@ const readline = require('readline');
 
 const BASE = (process.env.BS_API_BASE || 'https://bsproxy.royaleapi.dev/v1').replace(/\/$/, '');
 const KEY = process.env.BS_API_KEY || 'proxy-injected';
+// SITE=https://bwlgg.xyz 를 주면 키 없이 사이트의 /api/bs 를 거친다 (Vercel 무료 한도 때문에 RPS 를 낮게)
+const SITE = (process.env.SITE || '').replace(/\/$/, '');
 const ROOT = path.resolve(__dirname, '..');
 const WORK = process.env.WORK || path.join(require('os').tmpdir(), 'bwl-crawl');
 const CONC = Number(process.env.CONC || 12);
@@ -44,7 +46,9 @@ async function api(p) {
     while (tokens <= 0 || Date.now() < pauseUntil) await wait(50);
     tokens--; stat.req++;
     try {
-      const r = await fetch(BASE + p, { headers: { Authorization: `Bearer ${KEY}`, Accept: 'application/json' } });
+      const r = SITE
+        ? await fetch(`${SITE}/api/bs?p=${encodeURIComponent(p.replace(/\/battlelog$/, '/battlelog'))}${p.endsWith('/battlelog') ? '&names=1' : ''}`)
+        : await fetch(BASE + p, { headers: { Authorization: `Bearer ${KEY}`, Accept: 'application/json' } });
       if (r.ok) { stat.ok++; return await r.json(); }
       if (r.status === 404) { stat.e404++; return null; }
       if (r.status === 429) { stat.e429++; pauseUntil = Date.now() + 5000; continue; }
@@ -136,8 +140,12 @@ async function main() {
   const bOut = fs.createWriteStream(path.join(WORK, 'b.jsonl'), { flags: 'a' });
 
   // 할 일 줄: 1) 아직 안 받은 클럽  2) 클럽을 모르는 플레이어(트로피 높은 순)  3) 가끔 경기 기록으로 새 플레이어 찾기
-  const clubQ = [...new Set([...seedClubs, ...clubs.keys()])].filter((t) => !clubDone.has(t));
-  const playerQ = [...players.entries()].filter(([t]) => !profiled.has(t) && !inClub.has(t)).sort((a, b) => a[1][1] - b[1][1]).map(([t]) => t); // pop() 으로 높은 순
+  // 이미 목록에 있는 클럽(랭킹 클럽)은 멤버도 data/names 에 있으니 REFRESH=1 일 때만 다시 받는다
+  const seedSet = new Set(seedClubs);
+  const clubQ = [...clubs.keys()].filter((t) => !clubDone.has(t) && (process.env.REFRESH === '1' || !seedSet.has(t)));
+  // 플레이어: 경기 기록에서만 나온 사람(트로피 모름 = 랭킹·클럽 목록 밖일 가능성이 큼)을 먼저, 그다음 트로피 높은 순 (pop() 으로 뒤에서부터)
+  const rest = [...players.entries()].filter(([t]) => !profiled.has(t) && !inClub.has(t));
+  const playerQ = [...rest.filter((x) => x[1][1]).sort((a, b) => a[1][1] - b[1][1]), ...rest.filter((x) => !x[1][1])].map(([t]) => t);
   const blPool = [...profiled];
   console.log(`할 일: 클럽 ${clubQ.length}, 플레이어 ${playerQ.length}`);
 
@@ -158,6 +166,7 @@ async function main() {
       const r = await api(`/players/${encodeURIComponent('#' + tag)}/battlelog`);
       blDone.add(tag);
       const seen = {};
+      ((r && r.players) || []).forEach(([t, nm]) => { seen[T(t)] = plain(nm); }); // SITE 모드(names=1)
       ((r && r.items) || []).forEach((it) => { const bt = it.battle || {}; (bt.teams || (bt.players ? [bt.players] : [])).forEach((tm) => tm.forEach((x) => { if (x.tag && x.name) seen[T(x.tag)] = plain(x.name); })); });
       const ps = Object.entries(seen);
       bOut.write(JSON.stringify({ t: tag, p: ps }) + '\n');
