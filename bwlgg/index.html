@@ -1466,7 +1466,7 @@ function recHtml(b, my, data) {
     + row('starPower', 'starPowers', r.s, r.sn, '스타 파워', (id) => nameOf('starPowers', id))
     + row('gear', 'gears', r.e, r.en, '기어', (id) => GEAR_KO[id]);
   if (!html) return '';
-  return `<div class="card-title" style="margin-top:4px">추천 빌드</div><div class="rec-sub">실제 플레이어 ${num(r.owners || 0)}명이 가장 먼저 고른 선택이에요.${my ? ' 내 보유 여부도 같이 보여드려요.' : ''}</div><div class="rec-box">${html}</div>`;
+  return `<div class="card-title" style="margin-top:4px;margin-bottom:10px">추천 빌드</div><div class="rec-box">${html}</div>`;
 }
 async function openBrawler(id, mine) {
   await loadDexData().catch(() => {});
