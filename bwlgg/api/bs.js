@@ -36,6 +36,12 @@ module.exports = async (req, res) => {
       });
       body = JSON.stringify({ players: Object.entries(seen) });
     }
+    // 가젯·스타파워 추천 통계 수집용(tools/crawl-builds.js): 플레이어의 브롤러별 보유 아이템만 돌려준다
+    if (r.ok && req.query.builds === '1' && /^\/players\/%23[0-9A-Z]+$/.test(p)) {
+      const pl = JSON.parse(body);
+      const ids = (a) => (a || []).map((x) => x.id);
+      body = JSON.stringify({ t: pl.trophies, b: (pl.brawlers || []).map((b) => [b.id, b.power, b.trophies, ids(b.gadgets), ids(b.starPowers), ids(b.gears)]) });
+    }
     res.setHeader('Cache-Control', r.ok ? `public, s-maxage=${route[1]}, stale-while-revalidate=${route[1] * 5}` : 'public, s-maxage=30');
     return res.status(r.status).send(body);
   } catch (e) {
