@@ -1,11 +1,34 @@
 // 매일 자동 수집 (/api/cron, vercel.json 의 crons 로 하루 한 번 실행)
 //   무작위 플레이어들의 최근 경기 기록을 받아, 함께 경기한 플레이어를 데이터베이스에 추가한다.
 //   절반은 기존 목록(data/names)에서, 절반은 데이터베이스에 최근 추가된 사람에서 골라 점점 넓게 퍼진다.
+//   클럽 검색용으로 나라별 클럽 랭킹도 매일 몇 나라씩 돌아가며 받아 저장한다.
 const zlib = require('zlib');
-const { db, addPlayers, usedToday, count, DAILY_MAX } = require('./_db');
+const { db, addPlayers, addClubs, usedToday, count, DAILY_MAX } = require('./_db');
 
 const BASE = (process.env.BS_API_BASE || 'https://bsproxy.royaleapi.dev/v1').replace(/\/$/, '');
 const TIME_LIMIT = Number(process.env.CRON_SECONDS || 240) * 1000;
+// 클럽 랭킹을 받을 나라 (ISO 3166). global·kr 은 매일, 나머지는 하루 CLUB_COUNTRIES 곳씩 돌아가며
+const COUNTRIES = 'ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug um us uy uz va vc ve vg vi vn vu wf ws ye yt za zm zw'.split(' ').filter((c) => c !== 'kr');
+const CLUB_COUNTRIES = Number(process.env.CLUB_COUNTRIES || 25);
+
+async function clubRankings() {
+  const day = Math.floor(Date.now() / 86400000);
+  const start = (day * CLUB_COUNTRIES) % COUNTRIES.length;
+  const list = ['global', 'kr', ...Array.from({ length: CLUB_COUNTRIES }, (_, i) => COUNTRIES[(start + i) % COUNTRIES.length])];
+  const rows = [];
+  let i = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (i < list.length) {
+      const cc = list[i++];
+      try {
+        const r = await fetch(`${BASE}/rankings/${cc}/clubs?limit=200`, { headers: { Authorization: `Bearer ${process.env.BS_API_KEY}` } });
+        if (!r.ok) continue;
+        for (const x of (await r.json()).items || []) rows.push([x.tag, x.name, x.trophies, x.memberCount, x.badgeId]);
+      } catch (e) { /* 다음 나라 */ }
+    }
+  }));
+  return { countries: list.length, clubs: rows.length, added: await addClubs(rows) };
+}
 
 async function battlelog(tag) {
   const r = await fetch(`${BASE}/players/${encodeURIComponent('#' + tag.replace('#', ''))}/battlelog`, { headers: { Authorization: `Bearer ${process.env.BS_API_KEY}` } });
@@ -28,6 +51,9 @@ module.exports = async (req, res) => {
   if (!db() || !process.env.BS_API_KEY) return res.status(500).send(JSON.stringify({ reason: 'noDb' }));
 
   const started = Date.now();
+  // 0) 클럽 랭킹 (먼저 해서 일일 상한을 플레이어가 다 쓰기 전에 넣는다)
+  let clubs = null;
+  try { clubs = await clubRankings(); } catch (e) { /* 다음 날 다시 */ }
   const site = `https://${req.headers.host}`;
   const pick = new Set();
   // 1) 기존 목록에서 무작위
@@ -57,5 +83,5 @@ module.exports = async (req, res) => {
   }));
   await flush();
   const used = await usedToday();
-  return res.status(200).send(JSON.stringify({ battlelogs: done, added, usedToday: used, dailyMax: DAILY_MAX, total: await count(), seconds: Math.round((Date.now() - started) / 1000) }));
+  return res.status(200).send(JSON.stringify({ clubs, battlelogs: done, added, usedToday: used, dailyMax: DAILY_MAX, total: await count(), seconds: Math.round((Date.now() - started) / 1000) }));
 };

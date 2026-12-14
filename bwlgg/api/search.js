@@ -1,16 +1,19 @@
 // 닉네임 검색 (/api/search?q=모카): 데이터베이스에 새로 쌓인 플레이어 중 핵심 이름이 q 로 시작하는 사람
-const { search } = require('./_db');
+// 클럽 검색 (/api/search?type=club&q=모카): { clubs: [[태그(# 없이), 이름, 트로피, 멤버 수, 배지id], ...] }
+const { search, searchClubs } = require('./_db');
 
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  const club = (req.query && req.query.type) === 'club';
+  const key = club ? 'clubs' : 'players';
   const q = String((req.query && req.query.q) || '').slice(0, 40);
-  if (!q.trim()) return res.status(200).send(JSON.stringify({ players: [] }));
+  if (!q.trim()) return res.status(200).send(JSON.stringify({ [key]: [] }));
   try {
-    const players = await search(q);
+    const list = club ? await searchClubs(q) : await search(q);
     res.setHeader('Cache-Control', 'public, s-maxage=600, stale-while-revalidate=3600');
-    return res.status(200).send(JSON.stringify({ players }));
+    return res.status(200).send(JSON.stringify({ [key]: list }));
   } catch (e) {
     res.setHeader('Cache-Control', 'no-store');
-    return res.status(200).send(JSON.stringify({ players: [], reason: 'db' }));
+    return res.status(200).send(JSON.stringify({ [key]: [], reason: 'db' }));
   }
 };

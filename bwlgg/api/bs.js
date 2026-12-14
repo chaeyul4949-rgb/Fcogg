@@ -42,7 +42,17 @@ module.exports = async (req, res) => {
     if (r.ok && !req.query.builds && /^\/players\/%23[0-9A-Z]+$/.test(p) && process.env.TURSO_DATABASE_URL) {
       try {
         const pl = JSON.parse(body);
-        require('@vercel/functions').waitUntil(require('./_db').addPlayers([[pl.tag, pl.name, pl.trophies, pl.icon && pl.icon.id]]).catch(() => {}));
+        const D = require('./_db');
+        require('@vercel/functions').waitUntil(D.addPlayers([[pl.tag, pl.name, pl.trophies, pl.icon && pl.icon.id]])
+          // 그 사람의 클럽도 이름 검색용으로 저장 (태그·이름만 있음)
+          .then(() => (pl.club && pl.club.tag ? D.addClubs([[pl.club.tag, pl.club.name, 0, 0, 0]]) : 0)).catch(() => {}));
+      } catch (e) { /* 무시 */ }
+    }
+    // 클럽 정보를 볼 때는 그 클럽을 클럽 검색 데이터베이스에 저장
+    if (r.ok && /^\/clubs\/%23[0-9A-Z]+$/.test(p) && process.env.TURSO_DATABASE_URL) {
+      try {
+        const c = JSON.parse(body);
+        require('@vercel/functions').waitUntil(require('./_db').addClubs([[c.tag, c.name, c.trophies, (c.members || []).length, c.badgeId]]).catch(() => {}));
       } catch (e) { /* 무시 */ }
     }
     // 닉네임 목록 수집용(tools/crawl-names.js): 경기 기록에서 플레이어 태그·이름만 돌려줘 전송량을 줄인다
