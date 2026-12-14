@@ -710,15 +710,21 @@ function loadNames() {
   }
   return nameIndex;
 }
+let serverNames = null;
 async function allNames() {
-  let server = [];
-  try { server = await loadNames(); } catch (e) { /* 서버 목록이 없어도 내가 본 플레이어에서는 찾는다 */ }
-  if (nameList) return nameList;
+  // 서버 목록(/api/names)이 늦으면 기다리지 않는다: 큰 목록(data/names)만으로 먼저 보여 준다
+  if (!serverNames) {
+    const p = loadNames().then((l) => { serverNames = l; nameList = null; return l; });
+    await Promise.race([p, new Promise((r) => setTimeout(r, 700))]).catch(() => {});
+  }
+  const server = serverNames || [];
+  if (nameList && (serverNames || !server.length)) return nameList;
   const found = new Map();
   getSeen().forEach((x) => found.set(x[0], [x[0], x[1], x[2] || 0, x[3] || '', x[4] || 0]));
   server.forEach((x) => { const o = found.get(x[0]); found.set(x[0], [x[0], x[1], x[2] || (o && o[2]) || 0, x[3] || (o && o[3]) || '', x[4] || (o && o[4]) || 0]); });
-  nameList = [...found.values()].map((x) => [...x, normName(x[1])]);
-  return nameList;
+  const list = [...found.values()].map((x) => [...x, normName(x[1])]);
+  if (serverNames) nameList = list;
+  return list;
 }
 // 큰 목록(data/names/)은 닉네임 앞 두 글자로 나눠 저장돼 있어, 필요한 조각만 받는다 (tools/crawl-names.js 와 같은 규칙)
 const NAME_SHARDS = 4096, shardCache = new Map();
@@ -782,15 +788,30 @@ function onSearchKey(e) {
   const box = document.getElementById('search-suggest');
   const rows = [...box.querySelectorAll('.sg-row')];
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-    if (box.hidden || !rows.length) return;
+    if (e.isComposing || box.hidden || !rows.length) return;
     e.preventDefault();
     suggestSel = (suggestSel + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
     rows.forEach((r, i) => r.classList.toggle('on', i === suggestSel));
   } else if (e.key === 'Escape') hideSuggest();
-  else if (e.key === 'Enter') {
-    if (!e.isComposing && !box.hidden && rows[suggestSel]) { rows[suggestSel].dispatchEvent(new MouseEvent('mousedown')); hideSuggest(); return; }
-    if (!e.isComposing) searchPlayer();
+  else if (e.key === 'Enter' || e.keyCode === 13) {
+    e.preventDefault();
+    // 한글을 치다가 바로 엔터를 누르면 브라우저가 아직 글자를 조합 중이라, 조합이 끝난 뒤에 검색한다
+    if (e.isComposing || e.keyCode === 229) { enterAfterCompose(); return; }
+    runEnter();
   }
+}
+let enterToken = 0;
+function enterAfterCompose() {
+  const my = ++enterToken;
+  const go = () => { if (my === enterToken) { enterToken++; runEnter(); } };
+  document.getElementById('search-input').addEventListener('compositionend', () => setTimeout(go, 0), { once: true });
+  setTimeout(go, 60); // compositionend 가 먼저 끝난 브라우저(사파리 등) 대비
+}
+function runEnter() {
+  const box = document.getElementById('search-suggest');
+  const rows = [...box.querySelectorAll('.sg-row')];
+  if (!box.hidden && rows[suggestSel]) { rows[suggestSel].dispatchEvent(new MouseEvent('mousedown')); hideSuggest(); return; }
+  searchPlayer();
 }
 
 // 검색 버튼·엔터: 전적 자리에 크게 목록
@@ -1369,6 +1390,8 @@ renderRecent();
 loadDexData().catch(() => {});
 (function route() {
   const h = decodeURIComponent(location.hash.slice(1));
+  // 닉네임 검색이 바로 되도록 서버 목록을 미리 받아 둔다
+  setTimeout(() => loadNames().then((l) => { serverNames = l; nameList = null; }).catch(() => {}), 1500);
   if (h.startsWith('p/')) openPlayer(h.slice(2));
   else if (h.startsWith('c/')) openClub(h.slice(2));
   else if (h.startsWith('n/')) { document.getElementById('search-input').value = h.slice(2); searchName(h.slice(2)); }
