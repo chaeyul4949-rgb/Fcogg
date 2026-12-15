@@ -41,3 +41,9 @@ WORK=/tmp/bwl-crawl BATTLELOGS=65000 node tools/crawl-names.js
 
 - `BATTLELOGS` 값을 키우면 더 많은 플레이어가 모이지만 용량도 커진다. (약 485만 명 ≈ 69MB)
 - Vercel 무료 플랜은 배포마다 저장 용량을 쓰므로 목록은 자주 바꾸지 않는 것이 좋다.
+
+## 구글 검색용 페이지
+
+- 사이트는 한 페이지라 구글이 브롤러 정보를 따로 못 읽어서, 브롤러마다 글 페이지(`/brawler/이름/`)와 `sitemap.xml`을 만들어 둔다.
+- 공유·검색 미리보기 이미지는 `brand/og/브롤러id.jpg` (1200×630).
+- 새 브롤러가 나오면 데이터를 갱신한 뒤 `node tools/build-seo.js --og` 를 실행한다 (이미지 없이 페이지만: `--og` 빼기).
