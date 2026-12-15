@@ -1801,7 +1801,7 @@ async function loadTier() {
 function setTier(k, v) { tierState[k] = v; if (k === 'mode') tierState.map = ''; renderTier(); }
 function renderTier() {
   const m = metaData;
-  const modes = Object.entries(m.modes).filter(([, s]) => s.g >= 300).sort((a, b) => b[1].g - a[1].g).map(([k]) => k);
+  const modes = Object.entries(m.modes).filter(([k, s]) => s.g >= 300 && MODES[k]).sort((a, b) => b[1].g - a[1].g).map(([k]) => k);
   if (tierState.mode !== 'all' && !m.modes[tierState.mode]) tierState.mode = 'all';
   document.getElementById('tier-desc').textContent = `최근 ${m.days}일 동안 ${num(m.games)}판의 경기 기록으로 만든 승률과 픽률이에요. 쇼다운은 솔로 4위, 듀오 2위 안이면 이긴 걸로 세요.`;
   document.getElementById('tier-modes').innerHTML = [['all', '전체'], ...modes.map((k) => [k, modeInfo(k)[0]])]
