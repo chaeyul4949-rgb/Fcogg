@@ -92,7 +92,7 @@ async function addClubs(rows) {
     const part = list.slice(i, i + 200);
     const r = await c.execute({
       sql: 'INSERT INTO clubs (tag, name, core, trophies, members, badge, seen) VALUES ' + part.map(() => '(?,?,?,?,?,?,?)').join(',')
-        + ' ON CONFLICT(tag) DO UPDATE SET name = excluded.name, core = excluded.core, trophies = excluded.trophies, members = excluded.members, badge = excluded.badge, seen = excluded.seen WHERE excluded.trophies > 0',
+        + ' ON CONFLICT(tag) DO UPDATE SET name = excluded.name, core = excluded.core, trophies = excluded.trophies, members = excluded.members, badge = CASE WHEN excluded.badge > 0 THEN excluded.badge ELSE clubs.badge END, seen = excluded.seen WHERE excluded.trophies > 0',
       args: part.flat(),
     });
     added += r.rowsAffected || 0;

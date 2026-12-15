@@ -30,6 +30,24 @@ async function playerClubs(tags, until) {
   return { players: done, clubs: rows.length, added: await addClubs(rows) };
 }
 
+// 사이트의 클럽 목록 파일(data/clubs.json.gz)을 클럽 데이터베이스에 하루 SEED_PER_DAY 개씩 옮긴다
+//   어디까지 넣었는지는 meta 표의 'clubseed' 에 적어 두고, 끝까지 가면 처음부터 다시 돈다(트로피·멤버 수 갱신)
+const SEED_PER_DAY = Number(process.env.CLUB_SEED_PER_DAY || 60000);
+async function seedClubs(site) {
+  const r = await fetch(`${site}/data/clubs.json.gz`);
+  if (!r.ok) return null;
+  const list = JSON.parse(zlib.gunzipSync(Buffer.from(await r.arrayBuffer())).toString()).clubs || [];
+  if (!list.length) return null;
+  const c = db();
+  const m = await c.execute({ sql: 'SELECT v FROM meta WHERE k = ?', args: ['clubseed'] });
+  let from = m.rows.length ? Number(m.rows[0].v) : 0;
+  if (from >= list.length) from = 0;
+  const part = list.slice(from, from + SEED_PER_DAY);
+  const added = await addClubs(part.map(([t, n, tr, mc]) => [t, n, tr, mc, 0]));
+  await c.execute({ sql: 'INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', args: ['clubseed', from + part.length] });
+  return { from, to: from + part.length, of: list.length, added };
+}
+
 async function clubRankings() {
   const day = Math.floor(Date.now() / 86400000);
   const start = (day * CLUB_COUNTRIES) % COUNTRIES.length;
@@ -73,6 +91,8 @@ module.exports = async (req, res) => {
   // 0) 클럽 랭킹 (먼저 해서 일일 상한을 플레이어가 다 쓰기 전에 넣는다)
   let clubs = null;
   try { clubs = await clubRankings(); } catch (e) { /* 다음 날 다시 */ }
+  let clubSeed = null;
+  try { clubSeed = await seedClubs(`https://${req.headers.host}`); } catch (e) { /* 다음 날 다시 */ }
   const site = `https://${req.headers.host}`;
   const pick = new Set();
   // 1) 기존 목록에서 무작위
@@ -106,5 +126,5 @@ module.exports = async (req, res) => {
   }));
   await flush();
   const used = await usedToday();
-  return res.status(200).send(JSON.stringify({ clubs, clubsFromPlayers, battlelogs: done, added, usedToday: used, dailyMax: DAILY_MAX, total: await count(), seconds: Math.round((Date.now() - started) / 1000) }));
+  return res.status(200).send(JSON.stringify({ clubs, clubSeed, clubsFromPlayers, battlelogs: done, added, usedToday: used, dailyMax: DAILY_MAX, total: await count(), seconds: Math.round((Date.now() - started) / 1000) }));
 };
