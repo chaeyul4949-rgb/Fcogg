@@ -33,7 +33,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:22p
 .card{background:#fff;border:1px solid #E5E5EA;border-radius:20px;padding:28px;margin-bottom:16px}
 .hero{display:flex;gap:28px;align-items:center}
 .hero .pic{width:220px;height:220px;flex-shrink:0;border-radius:24px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,var(--rc) 0%,#fff 72%)}
-.hero .pic img{max-width:92%;max-height:92%}
+.hero .pic img{height:200px;width:auto;max-width:92%;object-fit:contain}
 h1{font-size:34px;font-weight:900;letter-spacing:-0.04em}
 h1 small{font-size:16px;color:#86868B;font-weight:700;margin-left:8px}
 .chips{display:flex;gap:6px;margin:10px 0 14px;flex-wrap:wrap}
@@ -43,14 +43,14 @@ h1 small{font-size:16px;color:#86868B;font-weight:700;margin-left:8px}
 h2{font-size:20px;font-weight:900;margin-bottom:14px}
 .ab{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid #E5E5EA}
 .ab:first-of-type{border-top:none;padding-top:0}
-.ab img{width:48px;height:48px;flex-shrink:0}
+.ab img{width:48px;height:48px;flex-shrink:0;object-fit:contain}
 .ab b{font-size:16px}.ab b small{font-weight:600;color:#86868B;margin-left:6px;font-size:13px}
 .ab p{font-size:14.5px;margin-top:2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 .b{background:#fff;border:1px solid #E5E5EA;border-radius:18px;padding:14px 10px;text-align:center;transition:.15s}
 .b:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.08)}
 .b .pic{height:96px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,var(--rc) 0%,#fff 75%);margin-bottom:8px}
-.b .pic img{max-height:88px;max-width:90%}
+.b .pic img{max-height:88px;max-width:90%;object-fit:contain}
 .b b{display:block;font-size:15px}.b small{font-size:12px;color:#86868B;font-weight:600}
 .sec{font-size:18px;font-weight:900;margin:26px 0 12px}
 .nav{display:flex;justify-content:space-between;gap:12px;margin:4px 0 16px}
@@ -68,7 +68,7 @@ footer{text-align:center;font-size:12.5px;color:#86868B;padding:30px 0 40px;line
 
 <div class="crumb"><a href="/">BWL.GG</a> › <a href="/brawler/">브롤러 도감</a> › 불</div>
 <div class="card hero" style="--rc:#68fd58">
-  <div class="pic"><img src="/img/models/16000002.webp" alt="브롤스타즈 불(Bull)" width="200" height="200"></div>
+  <div class="pic"><img src="/img/models/16000002.webp" alt="브롤스타즈 불(Bull)"></div>
   <div>
     <h1>불<small>Bull</small></h1>
     <div class="chips"><span class="chip r" style="--rc:#68fd58">희귀</span><span class="chip">탱커</span></div>
