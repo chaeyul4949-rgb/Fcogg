@@ -370,6 +370,41 @@
     .match-detail { display: none; border-top: 1px solid var(--border); padding: 16px 22px; background: var(--background); }
     .match-item.open .match-detail { display: block; }
     .teams { display: flex; gap: 16px; align-items: stretch; }
+    /* 전적 분석 · 경기 분석 · 브롤러 티어 */
+    .pa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+    .pa-card { padding: 22px 24px; }
+    .pa-card .stat-row .mode-chip { color: #fff; }
+    .pa-best { display: flex; align-items: center; gap: 16px; }
+    .pa-best img { width: 72px; height: 72px; border-radius: 16px; background: var(--muted); }
+    .pa-best .nm { font-size: 20px; font-weight: 900; }
+    .pa-best .sub { font-size: 13px; font-weight: 700; color: var(--muted-foreground); margin-top: 4px; }
+    .pa-tips { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+    .pa-tip { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; font-weight: 600; line-height: 1.55; padding: 12px 14px; border-radius: 12px; background: var(--muted); }
+    .pa-tip b.k { flex: none; font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 99px; color: #fff; background: var(--primary); margin-top: 1px; }
+    .pa-tip b.k.bad { background: var(--lose-color); } .pa-tip b.k.good { background: var(--win-color); }
+    .bt-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .bt-table th { font-size: 12px; font-weight: 800; color: var(--muted-foreground); text-align: right; padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .bt-table th:first-child, .bt-table td:first-child { text-align: left; }
+    .bt-table td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; font-weight: 800; white-space: nowrap; }
+    .bt-table tr:last-child td { border-bottom: none; }
+    .bt-table tr.click { cursor: pointer; } .bt-table tr.click:hover td { background: var(--muted); }
+    .bt-name { display: flex; align-items: center; gap: 10px; }
+    .bt-name img { width: 34px; height: 34px; border-radius: 9px; background: var(--muted); }
+    .bt-bar { display: inline-block; width: 70px; height: 6px; border-radius: 9px; background: var(--muted); vertical-align: middle; margin-left: 8px; overflow: hidden; }
+    .bt-bar i { display: block; height: 100%; background: var(--primary); }
+    .tier-badge { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; font-weight: 900; font-size: 14px; color: #fff; }
+    .tier-S { background: #FF3B6B; } .tier-A { background: #FF9500; } .tier-B { background: #34C759; } .tier-C { background: #2F9BFF; } .tier-D { background: #8E8E93; }
+    .tier-tools { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .tier-tools select { height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); padding: 0 12px; font-weight: 700; max-width: 320px; }
+    .ma-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .ma-cell { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .ma-cell .l { font-size: 12px; font-weight: 700; color: var(--muted-foreground); }
+    .ma-cell .v { font-size: 15px; font-weight: 900; margin-top: 4px; }
+    .ma-cell .v small { font-size: 12px; font-weight: 700; color: var(--muted-foreground); }
+    .ma-say { font-size: 14px; font-weight: 700; line-height: 1.55; margin-bottom: 14px; }
+    .ma-picks { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+    .ma-picks img { width: 30px; height: 30px; border-radius: 8px; background: var(--muted); }
+    .ma-picks span.p { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); }
     .team { flex: 1; display: flex; flex-direction: column; gap: 6px; }
     .team-label { font-size: 12px; font-weight: 800; color: var(--muted-foreground); }
     .team-vs { align-self: center; font-weight: 900; color: var(--muted-foreground); }
@@ -460,6 +495,7 @@
       <button class="tab-btn" data-tab="rotation" onclick="switchTab('rotation')">맵 로테이션</button>
       <button class="tab-btn" data-tab="ranking" onclick="switchTab('ranking')">랭킹</button>
       <button class="tab-btn" data-tab="club" onclick="switchTab('club')">클럽 검색</button>
+      <button class="tab-btn" data-tab="tier" onclick="switchTab('tier')">브롤러 티어</button>
       <button class="tab-btn" data-tab="brawlers" onclick="switchTab('brawlers')">브롤러 도감</button>
       <button class="tab-btn" data-tab="hub" onclick="switchTab('hub')">내 허브</button>
     </nav>
@@ -558,6 +594,19 @@
     <div id="brawlers-result"></div>
   </div>
 
+  <!-- 브롤러 티어 -->
+  <div id="tab-tier" class="tab-content">
+    <div class="hero-search-section">
+      <h3 class="page-title">브롤러 티어</h3>
+      <p class="page-desc" id="tier-desc">최근 경기 기록으로 모드·맵별 승률과 픽률을 보여줘요.</p>
+    </div>
+    <div class="tier-tools">
+      <div class="chip-row" id="tier-modes"></div>
+      <div class="chip-row" style="align-items:center"><select id="tier-map" onchange="tierState.map = this.value; renderTier()"></select><span id="tier-sort"></span></div>
+    </div>
+    <div id="tier-result"></div>
+  </div>
+
   <!-- 내 허브 -->
   <div id="tab-hub" class="tab-content">
     <div class="hero-search-section">
@@ -627,6 +676,7 @@ const MODES = {
   bossFight: ['보스전', '#D23B3B'], roboRumble: ['로보 럼블', '#D23B3B'], bigGame: ['빅 게임', '#D23B3B'],
   hunters: ['헌터', '#29A35B'], brawlHockey: ['브롤 하키', '#3B8FD6'], trophyThieves: ['트로피 도둑', '#D6A33B'],
   gemGrab5V5: ['젬 그랩 5vs5', '#9A3DF3'], brawlBall5V5: ['브롤 볼 5vs5', '#5C7CE0'], knockout5V5: ['녹아웃 5vs5', '#F7831C'],
+  knockout2v2: ['녹아웃 2vs2', '#F7831C'], hotZone2v2: ['핫 존 2vs2', '#E33C50'], gemGrab2v2: ['젬 그랩 2vs2', '#9A3DF3'], brawlBall2v2: ['브롤 볼 2vs2', '#5C7CE0'],
   bounty5V5: ['바운티 5vs5', '#01A9E0'], heist5V5: ['하이스트 5vs5', '#D65CD3'], wipeout5V5: ['와이프아웃 5vs5', '#C3305D'],
 };
 const TYPES = { ranked: '트로피전', soloRanked: '랭크전', friendly: '친선전', challenge: '챌린지', championshipChallenge: '챔피언십' };
@@ -717,6 +767,7 @@ function switchTab(tab, push = true) {
   if (tab === 'rotation' && !loaded.rotation) loadRotation();
   if (tab === 'ranking' && !loaded.ranking) loadRanking();
   if (tab === 'brawlers' && !loaded.brawlers) loadBrawlers();
+  if (tab === 'tier') loadTier();
   if (tab === 'hub') renderHub();
   if (push) history.replaceState(null, '', tab === 'search' ? location.pathname : '#' + tab);
 }
@@ -947,6 +998,7 @@ async function openPlayer(tag) {
   try {
     const [player, log] = await Promise.all([bs(`/players/${enc(tag)}`), bs(`/players/${enc(tag)}/battlelog`).catch(() => ({ items: [] }))]);
     await loadDexData().catch(() => {});
+    await Promise.race([loadMeta(), new Promise((res) => setTimeout(res, 1500))]).catch(() => {});
     current = { player, battles: log.items || [], filter: 'all', shown: 10, brShown: 18 };
     addRecent(cleanTag(player.tag), player.name, player.trophies, player.icon && player.icon.id);
     rememberPlayers(player, current.battles);
@@ -1063,6 +1115,8 @@ function renderPlayer() {
         </div>
       </div>
     </div>
+
+    ${analysisHtml(list)}
 
     ${prestigeHtml(p)}
 
@@ -1217,7 +1271,7 @@ function renderMatches(list) {
           </div>
         </div>
       </div>
-      <div class="match-detail">${detail}</div>
+      <div class="match-detail">${matchAnalysisHtml(x)}${detail}</div>
     </div>`;
   }).join('') + (list.length > current.shown ? `<button class="btn-load-more" onclick="current.shown += 10; renderMatches(filtered())">더보기 (${list.length - current.shown}경기 남음)</button>` : '');
 }
@@ -1693,6 +1747,219 @@ document.querySelectorAll('#theme-choose button').forEach((b) => b.addEventListe
 applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.show').forEach((m) => m.classList.remove('show')); });
 
+// ===================== 브롤러 티어 · 전적 분석 · 경기 분석 =====================
+// data/meta.json (tools/crawl-meta.js): 최근 경기 기록으로 센 모드·맵별 브롤러 통계 { 브롤러id: [나온 횟수, 이긴 횟수, 나온 경기 수] }
+let metaData = null, metaP = null;
+function loadMeta() {
+  return metaP || (metaP = fetch('/data/meta.json').then((r) => { if (!r.ok) throw new Error('meta'); return r.json(); })
+    .then((d) => (metaData = d)).catch(() => { metaP = null; return null; }));
+}
+// 받침에 맞는 조사
+function josa(w, a, b) { const c = String(w).charCodeAt(String(w).length - 1); if (c < 0xAC00 || c > 0xD7A3) return w + a; const j = (c - 0xAC00) % 28; return w + (j === 0 ? b : a); }
+const ro = (w) => { const c = String(w).charCodeAt(String(w).length - 1); if (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 === 8) return w + '로'; return josa(w, '으로', '로'); };
+const ga = (w) => josa(w, '이', '가');
+const nameById = (id) => { const x = brawlerList.find((y) => y.id === id); return x ? x.name : String(id); };
+// 한 범위(전체·모드·맵)의 브롤러 표. 표본이 적은 쪽으로 치우치지 않게 평균 쪽으로 당긴 승률(adj)로 티어를 매긴다
+function scopeRows(sc, minPicks) {
+  let P = 0, W = 0;
+  for (const [p, w] of Object.values(sc.b)) { P += p; W += w; }
+  const avg = P ? W / P : 0.5;
+  const rows = Object.entries(sc.b).filter(([, x]) => x[0] >= minPicks).map(([id, [p, w, g]]) => {
+    const adj = (w + 50 * avg) / (p + 50);
+    const d = (adj - avg) * 100;
+    return { id: Number(id), picks: p, wins: w, wr: (w / p) * 100, pr: ((g || p) / sc.g) * 100, adj, tier: d >= 4 ? 'S' : d >= 1.5 ? 'A' : d >= -1.5 ? 'B' : d >= -4 ? 'C' : 'D' };
+  });
+  return { avg: avg * 100, rows };
+}
+function metaWrOf(id, mode, map) {
+  if (!metaData || !id) return null;
+  for (const sc of [map && metaData.maps[map], mode && metaData.modes[mode]]) {
+    const x = sc && sc.b[id];
+    if (x && x[0] >= 20) return { wr: (x[1] / x[0]) * 100, n: x[0] };
+  }
+  return null;
+}
+// 이 모드·맵에서 승률이 평균보다 높은 브롤러(티어 S·A) (have 를 주면 그중 가진 것만)
+function topPicks(mode, map, n, have) {
+  const sc = metaData && ((map && metaData.maps[map]) || metaData.modes[mode]);
+  if (!sc) return [];
+  return scopeRows(sc, map && metaData.maps[map] ? 20 : 40).rows.filter((r) => (r.tier === 'S' || r.tier === 'A') && (!have || have(r.id))).sort((a, b) => b.adj - a.adj).slice(0, n);
+}
+
+// ---- 브롤러 티어 탭 ----
+const tierState = { mode: 'all', map: '', sort: 'tier' };
+async function loadTier() {
+  const box = document.getElementById('tier-result');
+  if (!metaData) box.innerHTML = loadingHtml();
+  await Promise.all([loadMeta(), loadDexData().catch(() => {})]);
+  if (!metaData) { box.innerHTML = '<div class="shadcn-card error-state"><p>티어 데이터를 준비하고 있어요. 조금 뒤에 다시 와 주세요.</p></div>'; return; }
+  renderTier();
+}
+function setTier(k, v) { tierState[k] = v; if (k === 'mode') tierState.map = ''; renderTier(); }
+function renderTier() {
+  const m = metaData;
+  const modes = Object.entries(m.modes).filter(([, s]) => s.g >= 300).sort((a, b) => b[1].g - a[1].g).map(([k]) => k);
+  if (tierState.mode !== 'all' && !m.modes[tierState.mode]) tierState.mode = 'all';
+  document.getElementById('tier-desc').textContent = `최근 ${m.days}일 동안 ${num(m.games)}판의 경기 기록으로 만든 승률과 픽률이에요. 쇼다운은 솔로 4위, 듀오 2위 안이면 이긴 걸로 세요.`;
+  document.getElementById('tier-modes').innerHTML = [['all', '전체'], ...modes.map((k) => [k, modeInfo(k)[0]])]
+    .map(([k, n]) => `<button class="mt-chip ${tierState.mode === k ? 'active' : ''}" onclick="setTier('mode', '${k}')">${esc(n)}</button>`).join('');
+  const maps = Object.entries(m.maps).filter(([, s]) => s.mode === tierState.mode).sort((a, b) => b[1].g - a[1].g);
+  const sel = document.getElementById('tier-map');
+  sel.style.display = maps.length ? '' : 'none';
+  sel.innerHTML = '<option value="">모든 맵</option>' + maps.map(([k, s]) => `<option value="${esc(k)}" ${tierState.map === k ? 'selected' : ''}>${esc(mName(k))} (${num(s.g)}판)</option>`).join('');
+  document.getElementById('tier-sort').innerHTML = `<span class="chip-row" style="display:inline-flex;margin-left:${maps.length ? 8 : 0}px">${[['tier', '티어순'], ['wr', '승률순'], ['pr', '픽률순']]
+    .map(([k, n]) => `<button class="mt-chip ${tierState.sort === k ? 'active' : ''}" onclick="setTier('sort', '${k}')">${n}</button>`).join('')}</span>`;
+  const onMap = tierState.map && m.maps[tierState.map];
+  const sc = onMap ? m.maps[tierState.map] : tierState.mode === 'all' ? m.all : m.modes[tierState.mode];
+  const { avg, rows } = scopeRows(sc, onMap ? 20 : 50);
+  const key = { tier: 'adj', wr: 'wr', pr: 'pr' }[tierState.sort];
+  rows.sort((a, b) => b[key] - a[key]);
+  const box = document.getElementById('tier-result');
+  if (!rows.length) { box.innerHTML = '<div class="shadcn-card error-state"><p>아직 경기 수가 적어서 보여줄 게 없어요.</p></div>'; return; }
+  const maxPr = Math.max(...rows.map((r) => r.pr));
+  box.innerHTML = `<div class="shadcn-card pa-card"><table class="bt-table">
+    <thead><tr><th>브롤러</th><th>티어</th><th>승률</th><th>픽률</th><th>경기 수</th></tr></thead>
+    <tbody>${rows.map((r, i) => `<tr class="click" onclick="openBrawler(${r.id})">
+      <td><div class="bt-name"><span style="width:22px;color:var(--muted-foreground)">${i + 1}</span><img src="${IMG.brawler(r.id)}" alt="" loading="lazy" onerror="imgErr(this)">${esc(nameById(r.id))}</div></td>
+      <td><span class="tier-badge tier-${r.tier}">${r.tier}</span></td>
+      <td class="${r.wr >= avg + 3 ? 'w' : r.wr <= avg - 3 ? 'l' : ''}">${r.wr.toFixed(1)}%</td>
+      <td>${r.pr.toFixed(1)}%<span class="bt-bar"><i style="width:${(r.pr / maxPr) * 100}%"></i></span></td>
+      <td>${num(r.picks)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+// ---- 전적 검색: 전적 분석 ----
+function analysisHtml(list) {
+  if (!list.length) return '';
+  const p = current.player;
+  const owned = new Map((p.brawlers || []).map((b) => [b.id, b]));
+  const by = {}, modes = {};
+  list.forEach((x) => {
+    const md = x.mode || 'unknown';
+    const mo = modes[md] || (modes[md] = { mode: md, n: 0, w: 0 });
+    mo.n++; if (x.res === 'win') mo.w++;
+    if (!x.brawler) return;
+    const o = by[x.brawler.id] || (by[x.brawler.id] = { id: x.brawler.id, n: 0, w: 0, l: 0, tc: 0, meta: [], modes: {} });
+    o.n++; if (x.res === 'win') o.w++; if (x.res === 'lose') o.l++;
+    o.tc += x.bt.trophyChange || 0;
+    o.modes[md] = (o.modes[md] || 0) + 1;
+    const mw = metaWrOf(x.brawler.id, x.mode, x.map); if (mw) o.meta.push(mw.wr);
+  });
+  const arr = Object.values(by).sort((a, b) => b.n - a.n || b.w - a.w);
+  const pct = (o) => Math.round((o.w / o.n) * 100);
+  // 가장 잘하는 브롤러: 최근 2판 이상 쓴 브롤러 중 (판 수를 감안한) 승률이 가장 높은 것
+  const adj = (o) => (o.w + 1) / (o.n + 2);
+  const best = arr.filter((o) => o.n >= 2).sort((a, b) => adj(b) - adj(a) || b.n - a.n)[0];
+  const topTr = sortedBrawlers()[0];
+  const bestHtml = best ? `<div class="pa-best"><img src="${IMG.brawler(best.id)}" alt="" onerror="imgErr(this)"><div>
+      <div class="nm">${esc(nameById(best.id))}</div>
+      <div class="sub">최근 ${best.n}경기 ${best.w}승 · 승률 <span class="${pct(best) >= 60 ? 'w' : pct(best) < 40 ? 'l' : ''}">${pct(best)}%</span>${owned.get(best.id) ? ` · ${trIco}${num(owned.get(best.id).trophies)}` : ''}</div>
+      ${topTr && topTr.id !== best.id ? `<div class="sub">트로피가 가장 높은 브롤러는 ${esc(bName(topTr))}(${num(topTr.trophies)})예요.</div>` : ''}
+    </div></div>` : topTr ? `<div class="pa-best"><img src="${IMG.brawler(topTr.id)}" alt="" onerror="imgErr(this)"><div><div class="nm">${esc(bName(topTr))}</div><div class="sub">트로피가 가장 높은 브롤러예요 · ${trIco}${num(topTr.trophies)}</div></div></div>` : '';
+  const modeRows = Object.values(modes).sort((a, b) => b.n - a.n).map((m) => `<div class="stat-row"><span>${modeChip(m.mode)}</span><b><span class="${pct(m) >= 60 ? 'w' : pct(m) < 40 ? 'l' : ''}">${pct(m)}%</span> <span style="color:var(--muted-foreground);font-weight:700">${m.n}경기 ${m.w}승</span></b></div>`).join('');
+  const tips = feedbackTips(list, arr, modes, owned, best);
+  const table = `<table class="bt-table"><thead><tr><th>브롤러</th><th>경기</th><th>승</th><th>패</th><th>승률</th><th>전체 평균</th><th>트로피</th></tr></thead><tbody>${arr.map((o) => {
+    const mw = o.meta.length ? o.meta.reduce((a, b) => a + b, 0) / o.meta.length : null;
+    return `<tr class="click" onclick="openBrawler(${o.id}, true)"><td><div class="bt-name"><img src="${IMG.brawler(o.id)}" alt="" loading="lazy" onerror="imgErr(this)">${esc(nameById(o.id))}</div></td>
+      <td>${o.n}</td><td class="w">${o.w}</td><td class="l">${o.l}</td>
+      <td class="${mw != null ? (pct(o) >= mw + 5 ? 'w' : pct(o) <= mw - 5 ? 'l' : '') : ''}">${pct(o)}%</td>
+      <td style="color:var(--muted-foreground)">${mw != null ? mw.toFixed(1) + '%' : '-'}</td>
+      <td class="${o.tc > 0 ? 'w' : o.tc < 0 ? 'l' : ''}">${o.tc > 0 ? '+' : ''}${o.tc}</td></tr>`;
+  }).join('')}</tbody></table>`;
+  return `
+    <div class="pa-grid">
+      <div class="shadcn-card pa-card"><div class="card-title">가장 잘하는 브롤러</div>${bestHtml}
+        <div class="card-title" style="margin-top:20px">모드별 승률</div><div class="stat-rows">${modeRows}</div></div>
+      <div class="shadcn-card pa-card"><div class="card-title">승률 올리는 방법</div><div class="pa-tips">${tips.map(([k, t, s]) => `<div class="pa-tip"><b class="k ${k}">${t}</b><span>${s}</span></div>`).join('')}</div></div>
+    </div>
+    <div class="shadcn-card pa-card" style="margin-bottom:24px"><div class="card-title">브롤러별 승률</div>${table}</div>`;
+}
+function feedbackTips(list, arr, modes, owned, best) {
+  const tips = [];
+  const pct = (o) => Math.round((o.w / o.n) * 100);
+  const strong = (id) => { const b = owned.get(id); return b && b.power >= 9; };
+  // 연패
+  let streak = 0;
+  for (const x of list) { if (x.res === 'lose') streak++; else if (x.res === 'win') break; }
+  if (streak >= 3) tips.push(['bad', '연패', `지금 ${streak}연패 중이에요. 잠깐 쉬었다 하거나${best ? ` 승률이 좋은 ${ro(esc(nameById(best.id)))}` : ''} 바꿔서 해 보세요.`]);
+  // 잘 안 풀리는 브롤러 → 같은 모드에서 더 나은 브롤러
+  const weak = arr.filter((o) => o.n >= 3 && pct(o) <= 35).sort((a, b) => b.n - a.n)[0];
+  if (weak) {
+    const md = Object.entries(weak.modes).sort((a, b) => b[1] - a[1])[0][0];
+    const alt = topPicks(md, null, 3, (id) => id !== weak.id && strong(id));
+    tips.push(['bad', '브롤러', `${ro(esc(nameById(weak.id)))} ${weak.n}경기 중 ${weak.w}승만 했어요(${pct(weak)}%).${alt.length ? ` ${esc(modeInfo(md)[0])}에서는 가지고 있는 ${alt.map((r) => esc(nameById(r.id))).join(', ')}의 승률이 더 높아요.` : ''}`]);
+  }
+  // 모드 차이
+  const ms = Object.values(modes).filter((m) => m.n >= 3).sort((a, b) => pct(a) - pct(b));
+  if (ms.length >= 2 && pct(ms[ms.length - 1]) - pct(ms[0]) >= 25) {
+    tips.push(['', '모드', `${esc(modeInfo(ms[0].mode)[0])} 승률이 ${pct(ms[0])}%로 낮고, ${esc(modeInfo(ms[ms.length - 1].mode)[0])}는 ${pct(ms[ms.length - 1])}%로 높아요. 트로피를 올릴 때는 ${esc(modeInfo(ms[ms.length - 1].mode)[0])}를 더 하는 게 좋아요.`]);
+  }
+  // 파워 차이 (3대3에서 진 경기)
+  const gaps = list.filter((x) => x.res === 'lose' && x.bt.teams && x.bt.teams.length === 2 && x.myTeam >= 0).map((x) => {
+    const avg = (t) => t.reduce((s, q) => s + ((q.brawler && q.brawler.power) || 0), 0) / t.length;
+    return avg(x.bt.teams[1 - x.myTeam]) - avg(x.bt.teams[x.myTeam]);
+  });
+  const lowPow = list.filter((x) => x.brawler && x.brawler.power && x.brawler.power < 9).length;
+  if (gaps.length >= 3 && gaps.reduce((a, b) => a + b, 0) / gaps.length >= 1) {
+    tips.push(['bad', '파워', `진 경기에서 상대 팀 파워가 평균 ${(gaps.reduce((a, b) => a + b, 0) / gaps.length).toFixed(1)} 더 높았어요. 파워가 높은 브롤러로 하거나 주력 브롤러부터 키워 보세요.`]);
+  } else if (lowPow >= 5) {
+    tips.push(['', '파워', `최근 ${lowPow}판을 파워 9 미만 브롤러로 했어요. 파워 11 브롤러로 하면 더 쉽게 이길 수 있어요.`]);
+  }
+  // 가장 많이 한 모드의 추천 브롤러
+  const main = Object.values(modes).sort((a, b) => b.n - a.n)[0];
+  if (main && main.n >= 3) {
+    const picks = topPicks(main.mode, null, 3, strong);
+    if (picks.length) tips.push(['', '추천', `${esc(modeInfo(main.mode)[0])}를 가장 많이 했어요. 이 모드에서 승률이 높은 브롤러 중 가지고 있는 건 ${picks.map((r) => `${esc(nameById(r.id))}(${r.wr.toFixed(0)}%)`).join(', ')}예요.`]);
+  }
+  const all = list.filter((x) => x.res !== 'draw');
+  const wr = all.length ? Math.round((all.filter((x) => x.res === 'win').length / all.length) * 100) : 0;
+  if (!tips.length || (wr >= 60 && list.length >= 10)) tips.unshift(['good', '좋아요', wr >= 60 ? `최근 승률이 ${wr}%로 잘하고 있어요.${best ? ` 지금처럼 ${ro(esc(nameById(best.id)))} 하면 좋아요.` : ''}` : '최근 경기에서 크게 고칠 점은 안 보여요. 지금처럼 하면 돼요.']);
+  return tips.slice(0, 4);
+}
+
+// ---- 경기 분석 (경기를 펼치면 팀 위에 나옴) ----
+function matchAnalysisHtml(x) {
+  const bt = x.bt, cells = [], says = [];
+  const avg = (t, f) => { const v = t.map(f).filter((n) => n != null && !isNaN(n)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  if (bt.teams && bt.teams.length === 2 && x.myTeam >= 0) {
+    const mine = bt.teams[x.myTeam], foe = bt.teams[1 - x.myTeam];
+    const mp = avg(mine, (q) => q.brawler && q.brawler.power), fp = avg(foe, (q) => q.brawler && q.brawler.power);
+    if (mp != null && fp != null) {
+      cells.push(['평균 파워 (우리 vs 상대)', `${mp.toFixed(1)} <small>vs</small> ${fp.toFixed(1)}`]);
+      if (fp - mp >= 1) says.push(`상대 팀 파워가 평균 ${(fp - mp).toFixed(1)} 더 높았어요.`);
+      else if (mp - fp >= 1) says.push(`우리 팀 파워가 평균 ${(mp - fp).toFixed(1)} 더 높았어요.`);
+    }
+    if (bt.type === 'ranked') {
+      const mt = avg(mine, (q) => q.brawler && q.brawler.trophies), ft = avg(foe, (q) => q.brawler && q.brawler.trophies);
+      if (mt != null && ft != null) {
+        cells.push(['브롤러 평균 트로피', `${num(Math.round(mt))} <small>vs</small> ${num(Math.round(ft))}`]);
+        if (ft - mt >= 100) says.push(`상대 브롤러 트로피가 평균 ${num(Math.round(ft - mt))} 더 높았어요.`);
+      }
+    }
+    const cw = (t) => avg(t, (q) => { const r = metaWrOf(q.brawler && q.brawler.id, x.mode, x.map); return r ? r.wr : null; });
+    const mc = cw(mine), fc = cw(foe);
+    if (mc != null && fc != null) {
+      cells.push(['조합 평균 승률', `${mc.toFixed(1)}% <small>vs</small> ${fc.toFixed(1)}%`]);
+      if (fc - mc >= 2) says.push('이 맵에서는 상대 조합이 더 유리했어요.');
+      else if (mc - fc >= 2) says.push('이 맵에서는 우리 조합이 더 유리했어요.');
+    }
+  }
+  if (x.brawler) {
+    const r = metaWrOf(x.brawler.id, x.mode, x.map);
+    if (r) {
+      cells.push([`${nameById(x.brawler.id)} 평균 승률`, `${r.wr.toFixed(1)}%`]);
+      const best = topPicks(x.mode, x.map, 1)[0];
+      if (r.wr < 45 && best && best.id !== x.brawler.id && x.res === 'lose') says.push(`이 맵에서 ${esc(nameById(x.brawler.id))}의 승률이 낮은 편이에요. ${ga(esc(nameById(best.id)))} 더 잘 나와요.`);
+    }
+  }
+  if (x.star) says.push('이 경기의 스타 플레이어였어요.');
+  if (!says.length && x.res === 'lose' && cells.length) says.push('파워와 조합 차이는 크지 않았어요. 위치나 운영에서 갈린 경기 같아요.');
+  const picks = topPicks(x.mode, x.map, 5);
+  if (!cells.length && !picks.length) return '';
+  return `${says.length ? `<div class="ma-say">${says.join(' ')}</div>` : ''}
+    ${cells.length ? `<div class="ma-box">${cells.map(([l, v]) => `<div class="ma-cell"><div class="l">${esc(l)}</div><div class="v">${v}</div></div>`).join('')}</div>` : ''}
+    ${picks.length ? `<div class="ma-picks"><span style="margin-right:4px">이 맵에서 잘 나오는 브롤러</span>${picks.map((r) => `<span class="p"><img src="${IMG.brawler(r.id)}" alt="" loading="lazy" onerror="imgErr(this)">${esc(nameById(r.id))} ${r.wr.toFixed(0)}%</span>`).join('')}</div>` : ''}`;
+}
+
 // ===================== 시작 =====================
 renderRecent();
 loadDexData().catch(() => {});
@@ -1705,7 +1972,7 @@ loadDexData().catch(() => {});
   else if (h.startsWith('c/')) openClub(h.slice(2));
   else if (h.startsWith('cn/')) { switchTab('club', false); const q = h.slice(3); document.getElementById('club-input').value = q; searchClubName(q); }
   else if (h.startsWith('n/')) { document.getElementById('search-input').value = h.slice(2); searchName(h.slice(2)); }
-  else if (['h2h', 'rotation', 'ranking', 'club', 'brawlers', 'hub'].includes(h)) switchTab(h, false);
+  else if (['h2h', 'rotation', 'ranking', 'club', 'tier', 'brawlers', 'hub'].includes(h)) switchTab(h, false);
 })();
 </script>
 </body>
