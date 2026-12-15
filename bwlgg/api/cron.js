@@ -10,6 +10,25 @@ const TIME_LIMIT = Number(process.env.CRON_SECONDS || 240) * 1000;
 // 클럽 랭킹을 받을 나라 (ISO 3166). global·kr 은 매일, 나머지는 하루 CLUB_COUNTRIES 곳씩 돌아가며
 const COUNTRIES = 'ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug um us uy uz va vc ve vg vi vn vu wf ws ye yt za zm zw'.split(' ').filter((c) => c !== 'kr');
 const CLUB_COUNTRIES = Number(process.env.CLUB_COUNTRIES || 25);
+// 랭킹 밖 작은 클럽도 찾으려고, 무작위 플레이어 정보를 받아 그 사람의 클럽을 저장한다
+const CLUB_PLAYERS = Number(process.env.CLUB_PLAYERS || 1500);
+
+async function playerClubs(tags, until) {
+  const rows = [];
+  let i = 0, done = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    while (i < tags.length && Date.now() < until) {
+      const tag = tags[i++];
+      try {
+        const r = await fetch(`${BASE}/players/${encodeURIComponent('#' + tag.replace('#', ''))}`, { headers: { Authorization: `Bearer ${process.env.BS_API_KEY}` } });
+        if (!r.ok) continue;
+        const p = await r.json(); done++;
+        if (p.club && p.club.tag) rows.push([p.club.tag, p.club.name, 0, 0, 0]);
+      } catch (e) { /* 건너뜀 */ }
+    }
+  }));
+  return { players: done, clubs: rows.length, added: await addClubs(rows) };
+}
 
 async function clubRankings() {
   const day = Math.floor(Date.now() / 86400000);
@@ -71,6 +90,10 @@ module.exports = async (req, res) => {
     for (let j = 0; j < 1800 && tags.length; j++) pick.add(tags[Math.floor(Math.random() * tags.length)]);
   } catch (e) { /* 처음에는 비어 있다 */ }
 
+  // 3) 플레이어 정보로 클럽 찾기 (시간의 1/4 안에서)
+  let clubsFromPlayers = null;
+  try { clubsFromPlayers = await playerClubs([...pick].slice(0, CLUB_PLAYERS), started + TIME_LIMIT / 4); } catch (e) { /* 다음 날 다시 */ }
+
   const queue = [...pick];
   let done = 0, added = 0, buffer = [];
   const flush = async () => { const b = buffer; buffer = []; if (b.length) added += await addPlayers(b); };
@@ -83,5 +106,5 @@ module.exports = async (req, res) => {
   }));
   await flush();
   const used = await usedToday();
-  return res.status(200).send(JSON.stringify({ clubs, battlelogs: done, added, usedToday: used, dailyMax: DAILY_MAX, total: await count(), seconds: Math.round((Date.now() - started) / 1000) }));
+  return res.status(200).send(JSON.stringify({ clubs, clubsFromPlayers, battlelogs: done, added, usedToday: used, dailyMax: DAILY_MAX, total: await count(), seconds: Math.round((Date.now() - started) / 1000) }));
 };
